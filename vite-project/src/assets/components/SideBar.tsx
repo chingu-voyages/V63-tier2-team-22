@@ -128,7 +128,7 @@ function Sidebar({
               onClick={onGuestLogin}
               className="mt-[20px] flex h-[44px] w-full items-center justify-between rounded-[10px] border-[1.5px] border-white px-[16px] text-[15px] font-semibold transition-colors hover:bg-white/10"
             >
-              <span>Continue as Guest</span>
+              <span>Login as a Guest</span>
               <ArrowRight size={20} strokeWidth={1.8} />
             </button>
           </div>
