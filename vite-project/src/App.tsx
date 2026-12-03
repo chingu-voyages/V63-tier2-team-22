@@ -222,7 +222,7 @@ function App() {
           {!isGuest && !isLogin ? (
             <Home onGuestLogin={handleGuestLogin} onLogin={handleLogin} />
           ) : currentPage === "attendees" ? (
-            <Attendees />
+            <Attendees concerts={allConcerts} />
           ) : currentPage === "concerts" ? (
             <Concerts
               concerts={allConcerts}
