@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import type { Concert } from "../../types/concert";
+
 import {
   Users,
   CheckCircle2,
@@ -36,7 +38,13 @@ import { auth, db } from "../../firebase/config";
 type StatusFilter = "all" | "checked" | "notChecked";
 type SortOption = "recent" | "oldest" | "name";
 
-export default function Attendees() {
+interface AttendeesProps {
+  concerts: Concert[];
+}
+
+export default function Attendees({
+  concerts: availableConcerts,
+}: AttendeesProps) {
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -160,7 +168,8 @@ export default function Attendees() {
   };
 
   // Get distinct concert names from attendee data
-  const concerts = useMemo(() => {
+  // Get distinct concert names from attendee data for filtering
+  const attendeeConcertNames = useMemo(() => {
     return [...new Set(attendees.map((a) => a.concertName))];
   }, [attendees]);
 
@@ -400,7 +409,7 @@ export default function Attendees() {
                        bg-white px-4 py-3 text-sm text-[#35254E]"
           >
             <option value="all">Event: All Events</option>
-            {concerts.map((concert) => (
+            {attendeeConcertNames.map((concert) => (
               <option key={concert} value={concert}>
                 {concert}
               </option>
@@ -597,6 +606,7 @@ export default function Attendees() {
           onClose={handleClose}
           onSave={handleSave}
           editingAttendee={editingAttendee}
+          concerts={availableConcerts}
         />
       </div>
     </div>
