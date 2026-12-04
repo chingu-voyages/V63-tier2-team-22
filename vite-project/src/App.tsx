@@ -21,6 +21,7 @@ import Calendar from "./assets/pages/Calendar";
 import { useStoredAttendees } from "./hooks/useStoredAttendees";
 import CheckInSummary from "./assets/pages/CheckInSummary";
 import HeroCard from "./assets/components/HeroCard";
+import Analytics from "./assets/pages/Analytics";
 
 // Retrieve data from sessionStorage
 function getSessionData<T>(key: string, fallback: T): T {
@@ -77,9 +78,28 @@ function App() {
     ...guestConcerts,
   ];
 
-  // Only concerts created by the user
-  const myConcerts = concerts.filter((concert) => concert.source === "user");
+  // Only concerts created by the user, with live check-in counts
+  const myConcerts = concerts
+    .filter((concert) => concert.source === "user")
+    .map((concert) => {
+      const checkedInCount = attendeeStore.attendees.filter((a) => {
+        if (!a.checkedIn) return false;
+        if (a.concertId) {
+          return String(a.concertId) === String(concert.id);
+        }
+        return (
+          a.concertName === concert.name &&
+          a.concertDate === concert.date &&
+          a.concertTime === concert.time
+        );
+      }).length;
 
+      return {
+        ...concert,
+        actualAttendance:
+          checkedInCount > 0 ? checkedInCount : concert.actualAttendance,
+      };
+    });
   // Modal state
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingConcert, setEditingConcert] = useState<Concert | null>(null);
@@ -273,6 +293,11 @@ function App() {
             />
           ) : currentPage === "calendar" ? (
             <Calendar concerts={concerts} />
+          ) : currentPage === "analytics" ? (
+            <Analytics
+              concerts={myConcerts}
+              attendees={attendeeStore.attendees}
+            />
           ) : currentPage === "check-in" && selectedConcert ? (
             <CheckInSummary selectedConcert={selectedConcert} />
           ) : (

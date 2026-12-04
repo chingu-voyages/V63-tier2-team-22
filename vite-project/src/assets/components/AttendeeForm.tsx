@@ -147,7 +147,7 @@ export default function AttendeeForm({
       if (unsubscribeSnapshot) unsubscribeSnapshot();
       unsubscribeAuth();
     };
-  }, [isOpen, editingAttendee, concertsProp]);
+  }, [isOpen, editingAttendee]);
 
   if (!isOpen) return null;
 
