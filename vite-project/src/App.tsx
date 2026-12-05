@@ -22,6 +22,7 @@ import { useStoredAttendees } from "./hooks/useStoredAttendees";
 import CheckInSummary from "./assets/pages/CheckInSummary";
 import HeroCard from "./assets/components/HeroCard";
 import Analytics from "./assets/pages/Analytics";
+import CheckInSummaryList from "./assets/pages/CheckInSummaryList";
 
 // Retrieve data from sessionStorage
 function getSessionData<T>(key: string, fallback: T): T {
@@ -246,6 +247,13 @@ function App() {
     setCurrentPage("dashboard");
   };
 
+  // Filter out all attendees for a specific concert
+  const allAttendees = attendeeStore.attendees;
+  const checkedInAttendees = allAttendees.filter(
+    (attendee) =>
+      attendee.concertId === selectedConcert?.id && attendee.checkedIn === true,
+  );
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       {/* Sidebar */}
@@ -298,8 +306,16 @@ function App() {
               concerts={myConcerts}
               attendees={attendeeStore.attendees}
             />
+          ) : currentPage === "check-in-summary" ? (
+            <CheckInSummaryList
+              concerts={myConcerts}
+              onViewCheckIn={handleViewCheckIn}
+            />
           ) : currentPage === "check-in" && selectedConcert ? (
-            <CheckInSummary selectedConcert={selectedConcert} />
+            <CheckInSummary
+              selectedConcert={selectedConcert}
+              checkedInAttendees={checkedInAttendees}
+            />
           ) : (
             <>
               {/* DASHBOARD */}
