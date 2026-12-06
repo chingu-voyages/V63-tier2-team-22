@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import type { Concert } from "../../types/concert";
+
 import {
   Users,
   CheckCircle2,
@@ -14,7 +16,6 @@ import {
 } from "lucide-react";
 
 import PromoEmailModal from "./PromoEmailModal";
-import type { Concert } from "../../types/concert";
 import AttendeeForm, {
   type Attendee,
   type AttendeeInput,
@@ -43,7 +44,7 @@ type AttendeesProps = {
   concerts?: Concert[]; // used to give the AI promo the full concert details
 };
 
-export default function Attendees({ concerts: allConcerts = [] }: AttendeesProps) {
+export default function Attendees({ concerts: availableConcerts = [] }: AttendeesProps) {
   // Attendee whose promotional email is open (opens automatically after adding one)
   const [promoAttendee, setPromoAttendee] = useState<Attendee | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
@@ -170,7 +171,8 @@ export default function Attendees({ concerts: allConcerts = [] }: AttendeesProps
   };
 
   // Get distinct concert names from attendee data
-  const concerts = useMemo(() => {
+  // Get distinct concert names from attendee data for filtering
+  const attendeeConcertNames = useMemo(() => {
     return [...new Set(attendees.map((a) => a.concertName))];
   }, [attendees]);
 
@@ -410,7 +412,7 @@ export default function Attendees({ concerts: allConcerts = [] }: AttendeesProps
                        bg-white px-4 py-3 text-sm text-[#35254E]"
           >
             <option value="all">Event: All Events</option>
-            {concerts.map((concert) => (
+            {attendeeConcertNames.map((concert) => (
               <option key={concert} value={concert}>
                 {concert}
               </option>
@@ -619,6 +621,7 @@ export default function Attendees({ concerts: allConcerts = [] }: AttendeesProps
           onClose={handleClose}
           onSave={handleSave}
           editingAttendee={editingAttendee}
+          concerts={availableConcerts}
         />
 
         {/* AI promotional email + social caption */}
@@ -626,7 +629,7 @@ export default function Attendees({ concerts: allConcerts = [] }: AttendeesProps
           <PromoEmailModal
             key={promoAttendee.id}
             attendee={promoAttendee}
-            concerts={allConcerts}
+            concerts={availableConcerts}
             onClose={() => setPromoAttendee(null)}
           />
         )}
