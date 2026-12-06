@@ -9,6 +9,11 @@ import tailwindcss from '@tailwindcss/vite'
 // gives them on Netlify, so no `netlify dev` is needed locally.
 // Server-only secrets (ANTHROPIC_API_KEY, GMAIL_*) come from .env.local and are NOT
 // exposed to the browser (only VITE_* variables are).
+// Keys this plugin copied from the .env files, so a restart (`r`) after editing
+// .env.local picks up the new value instead of keeping the stale one.
+// Kept on globalThis because Vite re-imports this config on every restart.
+const keysFromEnvFiles: Set<string> = ((globalThis as { __keysFromEnvFiles?: Set<string> }).__keysFromEnvFiles ??= new Set())
+
 function netlifyFunctionsInDev(): Plugin {
   return {
     name: 'netlify-functions-in-dev',
@@ -16,7 +21,11 @@ function netlifyFunctionsInDev(): Plugin {
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '')
       for (const key of ['ANTHROPIC_API_KEY', 'GMAIL_USER', 'GMAIL_APP_PASSWORD', 'VITE_FIREBASE_PROJECT_ID']) {
-        if (env[key] && !process.env[key]) process.env[key] = env[key]
+        // A variable set in the shell still wins over the .env files.
+        if (env[key] && (!process.env[key] || keysFromEnvFiles.has(key))) {
+          process.env[key] = env[key].trim()
+          keysFromEnvFiles.add(key)
+        }
       }
 
       server.middlewares.use(async (req, res, next) => {
