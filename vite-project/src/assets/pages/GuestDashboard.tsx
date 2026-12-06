@@ -23,7 +23,7 @@ type GuestDashboardProps = {
 
 const quickActions = [
   { label: "Manage Attendees", icon: Users, page: "attendees" },
-  { label: "Event Check-In", icon: QrCode, page: "check-in" },
+  { label: "Event Check-In", icon: QrCode, page: "check-in-summary" },
   { label: "AI Promotions", icon: Sparkles, page: "promotions" },
 ];
 
@@ -91,7 +91,7 @@ function GuestDashboard({
         </h2>
 
         <p className="mt-2 text-purple-100">
-          Start organizing your first concert and explore EventFlow's management
+          Start organizing your first concert and explore VibeTrack's management
           tools.
         </p>
 
@@ -195,7 +195,7 @@ function GuestDashboard({
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-bold">Explore EventFlow</h2>
+        <h2 className="mb-4 text-xl font-bold">Explore VibeTrack</h2>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {quickActions.map((action) => {

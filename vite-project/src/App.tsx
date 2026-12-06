@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Header from "./assets/components/Header";
 import Footer from "./assets/components/Footer";
@@ -21,83 +21,109 @@ import Calendar from "./assets/pages/Calendar";
 import { useStoredAttendees } from "./hooks/useStoredAttendees";
 import CheckInSummary from "./assets/pages/CheckInSummary";
 import HeroCard from "./assets/components/HeroCard";
+import Analytics from "./assets/pages/Analytics";
+import CheckInSummaryList from "./assets/pages/CheckInSummaryList";
 
-// Sample upcoming concerts — only shown when the live API (SeatGeek) isn't available
-// (no API key, or the request failed), so the page never looks empty.
-const sampleUpcoming: Concert[] = [
-  {
-    id: "sample-1",
-    source: "sample",
-    name: "The Brighteners Live Tour",
-    date: "2026-12-20",
-    time: "20:00",
-    location: "Madison Square Garden, NYC",
-    description:
-      "Experience The Brighteners like never before in their highly anticipated tour.",
-    expectedAttendance: 18000,
-    genre: "Pop",
-    ticketPrice: 129,
-  },
-  {
-    id: "sample-2",
-    source: "sample",
-    name: "Dreamscape Tour",
-    date: "2026-11-28",
-    time: "19:30",
-    location: "Brooklyn Paramount, Brooklyn, NY",
-    description: "",
-    expectedAttendance: 2700,
-    genre: "Rock",
-    ticketPrice: 65,
-  },
-  {
-    id: "sample-3",
-    source: "sample",
-    name: "Moonlight Melodies",
-    date: "2026-12-05",
-    time: "19:00",
-    location: "Radio City Music Hall, NYC",
-    description: "",
-    expectedAttendance: 6000,
-    genre: "Indie",
-    ticketPrice: 85,
-  },
-  {
-    id: "sample-4",
-    source: "sample",
-    name: "Future Beats Festival",
-    date: "2026-12-12",
-    time: "18:00",
-    location: "Barclays Center, Brooklyn, NY",
-    description: "",
-    expectedAttendance: 17000,
-    genre: "EDM",
-    ticketPrice: 95,
-  },
-];
+// Retrieve data from sessionStorage
+function getSessionData<T>(key: string, fallback: T): T {
+  try {
+    const saved = sessionStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function App() {
-  const [isGuest, setIsGuest] = useState(false);
-  const [isLogin, setIsLogin] = useState(false);
-  const [currentPage, setCurrentPage] = useState("dashboard");
+  // Authentication and navigation
+  const [isGuest, setIsGuest] = useState(
+    () => sessionStorage.getItem("vibetrack_is_guest") === "true",
+  );
 
-  // Concerts the app owns: user-created (plus edited copies of samples).
-  // Everyone sees the ones stored in Firestore. Only non-guests save there;
-  // guest creates/edits are kept in memory on top (guest copy wins by id).
+  const [isLogin, setIsLogin] = useState(
+    () => sessionStorage.getItem("vibetrack_is_login") === "true",
+  );
+
+  const [currentPage, setCurrentPage] = useState(
+    () => sessionStorage.getItem("vibetrack_current_page") || "dashboard",
+  );
+
+  // Persist session information
+  useEffect(() => {
+    sessionStorage.setItem("vibetrack_is_guest", String(isGuest));
+    sessionStorage.setItem("vibetrack_is_login", String(isLogin));
+    sessionStorage.setItem("vibetrack_current_page", currentPage);
+  }, [isGuest, isLogin, currentPage]);
+
+  // Firestore data
   const stored = useStoredConcerts();
   const attendeeStore = useStoredAttendees();
-  const [guestConcerts, setGuestConcerts] = useState<Concert[]>([]);
+
+  // Persist guest-created concerts
+  const [guestConcerts, setGuestConcerts] = useState<Concert[]>(() =>
+    getSessionData<Concert[]>("vibetrack_guest_concerts", []),
+  );
+
+  useEffect(() => {
+    sessionStorage.setItem(
+      "vibetrack_guest_concerts",
+      JSON.stringify(guestConcerts),
+    );
+  }, [guestConcerts]);
+
+  // Merge stored concerts and guest concerts
   const guestIds = new Set(guestConcerts.map((c) => c.id));
+
   const concerts = [
     ...stored.concerts.filter((c) => !guestIds.has(c.id)),
     ...guestConcerts,
   ];
+
+  // Only concerts created by the user, with live check-in counts
+  const myConcerts = concerts
+    .filter((concert) => concert.source === "user")
+    .map((concert) => {
+      const checkedInCount = attendeeStore.attendees.filter((a) => {
+        if (!a.checkedIn) return false;
+        if (a.concertId) {
+          return String(a.concertId) === String(concert.id);
+        }
+        return (
+          a.concertName === concert.name &&
+          a.concertDate === concert.date &&
+          a.concertTime === concert.time
+        );
+      }).length;
+
+      return {
+        ...concert,
+        actualAttendance:
+          checkedInCount > 0 ? checkedInCount : concert.actualAttendance,
+      };
+    });
+  // Modal state
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingConcert, setEditingConcert] = useState<Concert | null>(null);
-  const [selectedConcert, setSelectedConcert] = useState<Concert | null>(null);
 
-  // Real events from SeatGeek; fall back to samples if unavailable
+  // Persist selected concert for Check-In
+  const [selectedConcert, setSelectedConcert] = useState<Concert | null>(() =>
+    getSessionData<Concert | null>("vibetrack_selected_concert", null),
+  );
+
+  useEffect(() => {
+    if (selectedConcert) {
+      sessionStorage.setItem(
+        "vibetrack_selected_concert",
+        JSON.stringify(selectedConcert),
+      );
+    } else {
+      sessionStorage.removeItem("vibetrack_selected_concert");
+    }
+  }, [selectedConcert]);
+
+  // SeatGeek concerts
   const live = useLiveConcerts();
+
   const external =
     live.status === "ready"
       ? live.concerts
@@ -105,21 +131,22 @@ function App() {
         ? []
         : sampleUpcoming;
 
-  // Everything, with owned copies winning over external ones with the same id
+  // Merge all concerts without duplicate IDs
   const ownedIds = new Set(concerts.map((c) => c.id));
+
   const allConcerts = [
     ...concerts,
     ...external.filter((c) => !ownedIds.has(c.id)),
   ];
 
-  // User-created first (newest on top), then real events by date
+  // Upcoming concerts
   const today = todayISO();
+
   const upcomingConcerts = sortUpcoming(
     allConcerts.filter((c) => c.date >= today),
   );
 
-  // Event History: real recent concerts, including recent shows by the
-  // artists on the Upcoming list (waits for that list to load first)
+  // Recent concerts and artists
   const upcomingArtists = [
     ...new Set(
       (live.status === "ready" ? live.concerts : [])
@@ -127,10 +154,12 @@ function App() {
         .filter((a): a is string => !!a),
     ),
   ];
+
   const recent = useRecentConcerts(
     live.status === "loading" ? null : upcomingArtists,
   );
 
+  // Guest login
   const handleGuestLogin = () => {
     setIsGuest(true);
     setIsLogin(false);
@@ -140,62 +169,90 @@ function App() {
   const handleBackHome = () => {
     setIsGuest(false);
     setIsLogin(false);
-    setGuestConcerts([]); // guest concerts don't outlive the guest session
+    setSelectedConcert(null);
     setCurrentPage("dashboard");
+
+    sessionStorage.removeItem("vibetrack_selected_concert");
   };
 
+  // Create concert
   const openCreateConcert = () => {
     setEditingConcert(null);
     setIsFormOpen(true);
   };
 
+  // Edit concert
   const openEditConcert = (concert: Concert) => {
     setEditingConcert(concert);
     setIsFormOpen(true);
   };
 
+  // Save concert
   const handleSaveConcert = async (values: ConcertFormValues) => {
     if (isGuest) {
       if (editingConcert) {
-        const edited = { ...editingConcert, ...values };
-        setGuestConcerts(
-          (prev) =>
-            prev.some((c) => c.id === edited.id)
-              ? prev.map((c) => (c.id === edited.id ? edited : c))
-              : [...prev, edited], // editing a fallback sample: keep our copy
+        const edited = {
+          ...editingConcert,
+          ...values,
+        };
+
+        setGuestConcerts((prev) =>
+          prev.some((c) => c.id === edited.id)
+            ? prev.map((c) => (c.id === edited.id ? edited : c))
+            : [...prev, edited],
         );
       } else {
         const now = Date.now();
+
         setGuestConcerts((prev) => [
           ...prev,
-          { id: `guest-${now}`, source: "user", createdAt: now, ...values },
+          {
+            id: `guest-${now}`,
+            source: "user",
+            createdAt: now,
+            ...values,
+          },
         ]);
       }
-      return;
+    } else {
+      if (editingConcert) {
+        await stored.saveConcert({
+          ...editingConcert,
+          ...values,
+        });
+      } else {
+        await stored.saveConcert({
+          source: "user",
+          createdAt: Date.now(),
+          ...values,
+        });
+      }
     }
 
-    if (editingConcert) {
-      // Overwrites the stored concert (or, for a fallback sample, saves our copy)
-      await stored.saveConcert({ ...editingConcert, ...values });
-    } else {
-      await stored.saveConcert({
-        source: "user",
-        createdAt: Date.now(),
-        ...values,
-      });
-    }
+    // Close modal only after successful save
+    setIsFormOpen(false);
+    setEditingConcert(null);
   };
 
+  // Open Check-In
   const handleViewCheckIn = (concert: Concert) => {
     setSelectedConcert(concert);
     setCurrentPage("check-in");
   };
 
+  // Regular login
   const handleLogin = () => {
     setIsLogin(true);
     setIsGuest(false);
     setCurrentPage("dashboard");
   };
+
+  // Filter out all attendees for a specific concert
+  const allAttendees = attendeeStore.attendees;
+  const checkedInAttendees = allAttendees.filter(
+    (attendee) =>
+      attendee.concertId === selectedConcert?.id && attendee.checkedIn === true,
+  );
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -214,6 +271,7 @@ function App() {
           currentPage={currentPage}
         />
       )}
+
       {/* Main Layout */}
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
@@ -222,7 +280,7 @@ function App() {
           {!isGuest && !isLogin ? (
             <Home onGuestLogin={handleGuestLogin} onLogin={handleLogin} />
           ) : currentPage === "attendees" ? (
-            <Attendees />
+            <Attendees concerts={myConcerts} />
           ) : currentPage === "concerts" ? (
             <Concerts
               concerts={allConcerts}
@@ -235,7 +293,7 @@ function App() {
           ) : currentPage === "event-history" ? (
             <EventHistory
               recent={recent.concerts}
-              owned={allConcerts}
+              owned={myConcerts}
               upcomingArtists={upcomingArtists}
               status={recent.status}
               error={recent.error}
@@ -243,18 +301,32 @@ function App() {
             />
           ) : currentPage === "calendar" ? (
             <Calendar concerts={concerts} />
+          ) : currentPage === "analytics" ? (
+            <Analytics
+              concerts={myConcerts}
+              attendees={attendeeStore.attendees}
+            />
+          ) : currentPage === "check-in-summary" ? (
+            <CheckInSummaryList
+              concerts={myConcerts}
+              onViewCheckIn={handleViewCheckIn}
+            />
           ) : currentPage === "check-in" && selectedConcert ? (
-            <CheckInSummary selectedConcert={selectedConcert} />
+            <CheckInSummary
+              selectedConcert={selectedConcert}
+              checkedInAttendees={checkedInAttendees}
+            />
           ) : (
             <>
               {/* DASHBOARD */}
               {currentPage === "dashboard" ? (
                 <>
                   <HeroCard onViewCalendar={() => setCurrentPage("calendar")} />
+
                   {isLogin ? (
                     <>
-                      {/* Login DASHBOARD SECTIONS — PRESERVED */}
                       <Statbar />
+
                       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                         <div className="lg:col-span-2">
                           <UpcomingConcerts
@@ -265,6 +337,7 @@ function App() {
                             onViewCheckIn={handleViewCheckIn}
                           />
                         </div>
+
                         <PromoteWithAI />
                       </div>
                     </>
@@ -315,10 +388,13 @@ function App() {
         </footer>
       </div>
 
-      {/* Create / Edit concert popup */}
+      {/* Create / Edit Concert Modal */}
       <ConcertFormModal
         isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
+        onClose={() => {
+          setIsFormOpen(false);
+          setEditingConcert(null);
+        }}
         onSave={handleSaveConcert}
         concert={editingConcert}
       />
