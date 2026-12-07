@@ -8,3 +8,24 @@ body {
   width: 100%;
   min-height: 100vh;
 }
+
+/* Home page animations (used with motion-safe:, so they're off when the
+   visitor prefers reduced motion) */
+@theme {
+  --animate-equalizer: equalizer 1.1s ease-in-out infinite;
+  --animate-marquee: marquee 35s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes equalizer {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+}

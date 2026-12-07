@@ -129,7 +129,7 @@ function App() {
       ? live.concerts
       : live.status === "loading"
         ? []
-        : sampleUpcoming;
+        : [];
 
   // Merge all concerts without duplicate IDs
   const ownedIds = new Set(concerts.map((c) => c.id));
