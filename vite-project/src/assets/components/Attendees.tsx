@@ -8,12 +8,14 @@ import {
   Search,
   Plus,
   Pencil,
+  Sparkles,
   TrendingUp,
   CalendarDays,
   SlidersHorizontal,
   UserRound,
 } from "lucide-react";
 
+import PromoEmailModal from "./PromoEmailModal";
 import AttendeeForm, {
   type Attendee,
   type AttendeeInput,
@@ -38,13 +40,13 @@ import { auth, db } from "../../firebase/config";
 type StatusFilter = "all" | "checked" | "notChecked";
 type SortOption = "recent" | "oldest" | "name";
 
-interface AttendeesProps {
-  concerts: Concert[];
-}
+type AttendeesProps = {
+  concerts?: Concert[]; // used to give the AI promo the full concert details
+};
 
-export default function Attendees({
-  concerts: availableConcerts,
-}: AttendeesProps) {
+export default function Attendees({ concerts: availableConcerts = [] }: AttendeesProps) {
+  // Attendee whose promotional email is open (opens automatically after adding one)
+  const [promoAttendee, setPromoAttendee] = useState<Attendee | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -143,6 +145,7 @@ export default function Attendees({
         };
 
         await setDoc(attendeeRef, newAttendee);
+        setPromoAttendee(newAttendee); // show their promotional copy right away
       }
 
       setEditingAttendee(null);
@@ -464,7 +467,7 @@ export default function Attendees({
                 <th className="px-3 py-3">Registration ID</th>
                 <th className="px-3 py-3">Event</th>
                 <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Edit</th>
+                <th className="px-3 py-3">Actions</th>
               </tr>
             </thead>
 
@@ -556,6 +559,17 @@ export default function Attendees({
                   </td>
 
                   <td className="rounded-r-xl border-y border-r border-[#EEE5FA] px-3 py-3">
+                    <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setPromoAttendee(attendee)}
+                      aria-label={`Promotional email for ${attendee.name}`}
+                      title="AI promotional email"
+                      className="rounded-lg p-2 text-[#7900F9]
+                                 hover:bg-[#EEE2FF]"
+                    >
+                      <Sparkles size={17} />
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleEdit(attendee)}
@@ -565,6 +579,7 @@ export default function Attendees({
                     >
                       <Pencil size={17} />
                     </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -608,6 +623,16 @@ export default function Attendees({
           editingAttendee={editingAttendee}
           concerts={availableConcerts}
         />
+
+        {/* AI promotional email + social caption */}
+        {promoAttendee && (
+          <PromoEmailModal
+            key={promoAttendee.id}
+            attendee={promoAttendee}
+            concerts={availableConcerts}
+            onClose={() => setPromoAttendee(null)}
+          />
+        )}
       </div>
     </div>
   );
