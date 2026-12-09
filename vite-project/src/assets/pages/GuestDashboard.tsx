@@ -30,7 +30,6 @@ const quickActions = [
 
 function GuestDashboard({
   onNavigate,
-  onBackHome,
   concerts,
   totalAttendees,
   checkedInAttendees,
@@ -209,7 +208,7 @@ function GuestDashboard({
       <section>
         <h2 className="mb-4 text-xl font-bold">Explore VibeTrack</h2>
 
-        <div className="grid gap-4 grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {quickActions.map((action) => {
             const Icon = action.icon;
 
@@ -218,10 +217,27 @@ function GuestDashboard({
                 key={action.label}
                 type="button"
                 onClick={() => onNavigate(action.page)}
-                className="flex items-center gap-3 rounded-xl border border-purple-100 bg-white p-5 text-left hover:bg-purple-50"
+                className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-purple-100 bg-white px-5 py-5 text-left transition hover:border-purple-200 hover:bg-purple-50/40"
               >
-                <Icon size={24} className="text-purple-700" />
-                <span className="font-medium">{action.label}</span>
+                <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-100/80 text-purple-600 transition group-hover:bg-purple-100">
+                  <Icon size={24} />
+                </div>
+
+                <span className="relative z-10 font-medium text-gray-900">
+                  {action.label}
+                </span>
+
+                <svg
+                  viewBox="0 0 400 80"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+                  />
+                </svg>
               </button>
             );
           })}

@@ -6,7 +6,6 @@ import {
   ClipboardMinus,
   ChartNoAxesColumnIncreasing,
   History,
-  Settings,
   ArrowRight,
   LayoutGrid,
 } from "lucide-react";
