@@ -8,7 +8,6 @@ import {
   Plus,
   Music2,
   Info,
-  ArrowLeft,
   ClipboardMinus,
 } from "lucide-react";
 
@@ -36,6 +35,10 @@ function GuestDashboard({
   totalAttendees,
   checkedInAttendees,
 }: GuestDashboardProps) {
+  const today = new Date();
+  const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const activeConcerts = concerts.filter((concert) => concert.date >= todayISO);
+
   const attendanceRate =
     totalAttendees > 0
       ? Math.round((checkedInAttendees / totalAttendees) * 100)
@@ -45,10 +48,10 @@ function GuestDashboard({
     {
       label: "Total Concerts",
       icon: CalendarDays,
-      value: concerts.length,
+      value: activeConcerts.length,
     },
     {
-      label: "Registrations",
+      label: "Total Attendees",
       icon: Users,
       value: totalAttendees,
     },
@@ -65,34 +68,26 @@ function GuestDashboard({
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      {/* Back to Home Button */}
-      <button
-        type="button"
-        onClick={onBackHome}
-        className="flex items-center gap-2 text-sm font-medium text-purple-700 hover:text-purple-900 cursor-pointer"
-      >
-        <ArrowLeft size={20} />
-        Back to Home
-      </button>
-
+    <div className="mx-auto w-full max-w-[1600px] space-y-8">
       {/* Welcome Section */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Guest Dashboard</h1>
-          <p className="mt-2 text-gray-600">
+          <h1 className="text-4xl font-bold tracking-tight">Guest Dashboard</h1>
+          <p className="mt-3 text-lg text-gray-600">
             Your concert management workspace.
           </p>
         </div>
       </div>
-      <section className="rounded-xl bg-gradient-to-r from-[#291544] to-[#54278A] p-6 text-white">
-        <p className="text-sm text-purple-200">WELCOME TO VIBETRACK</p>
+      <section className="flex min-h-[180px] flex-col justify-center rounded-xl bg-gradient-to-r from-[#291544] to-[#54278A] p-6 text-white">
+        <p className="text-xs font-medium tracking-wider text-purple-200">
+          WELCOME TO VIBETRACK
+        </p>
 
-        <h2 className="mt-3 text-2xl font-bold">
+        <h2 className="mt-2 text-2xl font-bold">
           Let's create something unforgettable.
         </h2>
 
-        <p className="mt-2 text-purple-100">
+        <p className="mt-1.5 text-sm text-purple-100">
           Start organizing your first concert and explore VibeTrack's management
           tools.
         </p>
@@ -100,10 +95,9 @@ function GuestDashboard({
         <button
           type="button"
           onClick={() => onNavigate("concerts")}
-          className="mt-5 flex items-center gap-2 rounded-lg bg-purple-600 px-5 py-3 hover:bg-purple-700"
+          className="mt-4 flex w-fit items-center gap-2 rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-medium hover:bg-purple-700"
         >
-          <Plus size={20} />
-          Create Concert
+          Concerts
         </button>
       </section>
 
@@ -114,16 +108,32 @@ function GuestDashboard({
           return (
             <div
               key={stat.label}
-              className="rounded-xl border border-purple-100 bg-white p-5"
+              className="relative overflow-hidden rounded-xl border border-purple-100 bg-white px-5 py-5"
             >
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-600">{stat.label}</p>
-                <Icon size={22} className="text-purple-700" />
+              <div className="relative z-10 flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-100/80 text-purple-600">
+                  <Icon size={24} />
+                </div>
+
+                <div>
+                  <p className="text-3xl font-bold leading-tight text-gray-900">
+                    {stat.value}
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-500">{stat.label}</p>
+                </div>
               </div>
 
-              <p className="mt-4 text-2xl font-bold text-gray-900">
-                {stat.value}
-              </p>
+              <svg
+                viewBox="0 0 400 80"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+              >
+                <path
+                  fill="currentColor"
+                  d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+                />
+              </svg>
             </div>
           );
         })}
@@ -138,11 +148,11 @@ function GuestDashboard({
             onClick={() => onNavigate("concerts")}
             className="text-sm text-purple-700 hover:underline"
           >
-            View All
+            View All Current and Upcoming Concerts
           </button>
         </div>
 
-        {concerts.length === 0 ? (
+        {activeConcerts.length === 0 ? (
           <div className="flex flex-col items-center rounded-lg border-2 border-dashed border-purple-200 px-6 py-12 text-center">
             <Music2 size={36} className="mb-4 text-purple-700" />
 
@@ -164,7 +174,7 @@ function GuestDashboard({
           </div>
         ) : (
           <div className="space-y-3">
-            {concerts.slice(0, 5).map((concert) => (
+            {activeConcerts.slice(0, 6).map((concert) => (
               <div
                 key={concert.id}
                 className="flex items-center justify-between rounded-lg border border-purple-100 p-4"
