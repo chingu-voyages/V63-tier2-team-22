@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 import type { Concert } from "../../types/concert";
 
 import {
@@ -8,9 +7,9 @@ import {
   BarChart3,
   Plus,
   Music2,
-  QrCode,
-  Sparkles,
   Info,
+  ArrowLeft,
+  ClipboardMinus,
 } from "lucide-react";
 
 type GuestDashboardProps = {
@@ -23,8 +22,11 @@ type GuestDashboardProps = {
 
 const quickActions = [
   { label: "Manage Attendees", icon: Users, page: "attendees" },
-  { label: "Event Check-In", icon: QrCode, page: "check-in-summary" },
-  { label: "AI Promotions", icon: Sparkles, page: "promotions" },
+  {
+    label: "Concert Check-In Summary",
+    icon: ClipboardMinus,
+    page: "check-in-summary",
+  },
 ];
 
 function GuestDashboard({
@@ -197,7 +199,7 @@ function GuestDashboard({
       <section>
         <h2 className="mb-4 text-xl font-bold">Explore VibeTrack</h2>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-2">
           {quickActions.map((action) => {
             const Icon = action.icon;
 

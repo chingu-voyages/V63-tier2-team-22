@@ -9,7 +9,6 @@ import {
   Plus,
   Search,
   Star,
-  Ticket,
 } from "lucide-react";
 
 import ConcertImage from "../components/ConcertImage";
@@ -49,7 +48,12 @@ function TicketsLink({
   children: React.ReactNode;
 }) {
   return concert.url ? (
-    <a href={concert.url} target="_blank" rel="noopener noreferrer" className={className}>
+    <a
+      href={concert.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
       {children}
     </a>
   ) : (
@@ -78,11 +82,15 @@ function DateLine({ concert, small }: { concert: Concert; small?: boolean }) {
   const iconSize = small ? 14 : 18;
   return (
     <>
-      <p className={`flex items-center gap-2 text-[#81768F] ${small ? "text-xs" : "text-sm"}`}>
+      <p
+        className={`flex items-center gap-2 text-[#81768F] ${small ? "text-xs" : "text-sm"}`}
+      >
         <CalendarDays size={iconSize} className="shrink-0 text-[#7900F9]" />
         {formatDate(concert.date)} • {formatTime(concert.time)}
       </p>
-      <p className={`mt-1 flex items-center gap-2 text-[#81768F] ${small ? "text-xs" : "text-sm"}`}>
+      <p
+        className={`mt-1 flex items-center gap-2 text-[#81768F] ${small ? "text-xs" : "text-sm"}`}
+      >
         <MapPin size={iconSize} className="shrink-0 text-[#7900F9]" />
         <span className="truncate">{concert.location}</span>
       </p>
@@ -114,7 +122,14 @@ function FavoriteButton({
   );
 }
 
-function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError }: ConcertsProps) {
+function Concerts({
+  concerts,
+  onCreate,
+  onEdit,
+  apiStatus,
+  apiError,
+  storeError,
+}: ConcertsProps) {
   const [search, setSearch] = useState("");
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("upcoming");
   const [locationFilter, setLocationFilter] = useState("all");
@@ -145,7 +160,11 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
 
   const genres = useMemo(
     () =>
-      [...new Set(concerts.map((c) => c.genre).filter((g): g is string => !!g))].sort(),
+      [
+        ...new Set(
+          concerts.map((c) => c.genre).filter((g): g is string => !!g),
+        ),
+      ].sort(),
     [concerts],
   );
 
@@ -175,7 +194,9 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
 
     // Past: most recent first. Otherwise: your events on top, then by date.
     return timeFilter === "past"
-      ? matches.sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))
+      ? matches.sort((a, b) =>
+          `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`),
+        )
       : sortUpcoming(matches);
   }, [concerts, search, timeFilter, locationFilter, genreFilter]);
 
@@ -190,7 +211,11 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
   const visibleRest = rest.slice(0, visibleCount);
   const hiddenCount = rest.length - visibleRest.length;
   const listTitle =
-    timeFilter === "past" ? "Past Concerts" : timeFilter === "all" ? "All Concerts" : "Upcoming Concerts";
+    timeFilter === "past"
+      ? "Past Concerts"
+      : timeFilter === "all"
+        ? "All Concerts"
+        : "Upcoming Concerts";
 
   return (
     <div className="min-h-full bg-[#FAF8FF] px-4 py-7 md:px-7">
@@ -216,13 +241,20 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
           </p>
         )}
         {apiStatus === "error" && (
-          <p role="alert" className="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            Couldn't load live concerts ({apiError}). Showing sample concerts instead.
+          <p
+            role="alert"
+            className="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          >
+            Couldn't load live concerts ({apiError}). Showing sample concerts
+            instead.
           </p>
         )}
 
         {storeError && (
-          <p role="alert" className="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          >
             {storeError} Concerts you create may not be saved.
           </p>
         )}
@@ -246,7 +278,9 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
 
           <select
             value={timeFilter}
-            onChange={(e) => withReset(setTimeFilter)(e.target.value as TimeFilter)}
+            onChange={(e) =>
+              withReset(setTimeFilter)(e.target.value as TimeFilter)
+            }
             aria-label="Filter by date"
             className={selectClass}
           >
@@ -305,12 +339,15 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            {/* Left column: featured + my tickets */}
+            {/* Left column: featured */}
             <div className="flex flex-col gap-6">
               {/* Featured concert */}
               <article className="overflow-hidden rounded-2xl border border-[#EEE5FA] bg-white p-2 shadow-sm">
                 <div className="relative">
-                  <ConcertImage concert={featured} className="h-56 w-full rounded-xl" />
+                  <ConcertImage
+                    concert={featured}
+                    className="h-56 w-full rounded-xl"
+                  />
                   <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-[#7900F9]">
                     <Star size={14} />
                     {featured.source === "user" ? "Your event" : "Featured"}
@@ -325,7 +362,9 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
 
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-xl font-bold text-[#392A55]">{featured.name}</h2>
+                    <h2 className="text-xl font-bold text-[#392A55]">
+                      {featured.name}
+                    </h2>
                     {isEditable(featured) && (
                       <button
                         type="button"
@@ -358,28 +397,12 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
                   </div>
 
                   {featured.description && (
-                    <p className="mt-3 text-sm leading-6 text-[#81768F]">{featured.description}</p>
-                  )}
-
-                  <div className="mt-4 flex items-center justify-between gap-3">
-                    <p className="text-sm text-[#81768F]">
-                      {(featured.ticketPrice ?? 0) > 0 && "From "}
-                      <span className="text-lg font-bold text-[#392A55]">
-                        {formatPrice(featured.ticketPrice)}
-                      </span>
+                    <p className="mt-3 text-sm leading-6 text-[#81768F]">
+                      {featured.description}
                     </p>
-                    <TicketsLink
-                      concert={featured}
-                      className="flex items-center gap-2 rounded-xl bg-[#7900F9] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#6500D1]"
-                    >
-                      <Ticket size={18} />
-                      Get Tickets
-                      <ArrowRight size={16} />
-                    </TicketsLink>
-                  </div>
+                  )}
                 </div>
               </article>
-
               {/* The rest of your events */}
               {myOtherEvents.length > 0 && (
                 <section className="rounded-2xl border border-[#EEE5FA] bg-white p-5 shadow-sm">
@@ -390,9 +413,15 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
                   <ul className="flex flex-col gap-3">
                     {myOtherEvents.map((concert) => (
                       <li key={concert.id} className="flex items-center gap-4">
-                        <ConcertImage concert={concert} alt="" className="h-16 w-16 shrink-0 rounded-lg" />
+                        <ConcertImage
+                          concert={concert}
+                          alt=""
+                          className="h-16 w-16 shrink-0 rounded-lg"
+                        />
                         <div className="min-w-0 flex-1">
-                          <h3 className="truncate font-semibold text-[#392A55]">{concert.name}</h3>
+                          <h3 className="truncate font-semibold text-[#392A55]">
+                            {concert.name}
+                          </h3>
                           <div className="mt-1">
                             <DateLine concert={concert} small />
                           </div>
@@ -410,47 +439,16 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
                   </ul>
                 </section>
               )}
-
-              {/* My tickets */}
-              <section className="rounded-2xl border border-[#EEE5FA] bg-white p-5 shadow-sm">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 text-lg font-semibold text-[#392A55]">
-                    <Ticket size={22} className="text-[#7900F9]" />
-                    My Tickets
-                  </h2>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 text-sm text-[#7900F9] hover:underline"
-                  >
-                    View All
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4">
-                  <ConcertImage concert={featured} alt="" className="h-20 w-20 shrink-0 rounded-lg" />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-[#392A55]">{featured.name}</h3>
-                    <div className="mt-1">
-                      <DateLine concert={featured} small />
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="flex shrink-0 items-center gap-2 rounded-full bg-[#7900F9] px-5 py-2.5 text-sm text-white hover:bg-[#6500D1]"
-                  >
-                    View Ticket
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-              </section>
             </div>
 
             {/* Right column: concert list */}
             <section>
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-lg font-semibold text-[#392A55]">
-                  <ChartNoAxesColumnIncreasing size={24} className="text-[#7900F9]" />
+                  <ChartNoAxesColumnIncreasing
+                    size={24}
+                    className="text-[#7900F9]"
+                  />
                   {listTitle}
                 </h2>
                 <span className="text-sm text-[#9A90A9]">
@@ -469,11 +467,16 @@ function Concerts({ concerts, onCreate, onEdit, apiStatus, apiError, storeError 
                       key={concert.id}
                       className="flex flex-wrap items-center gap-4 rounded-xl border border-[#EEE5FA] bg-white p-3 shadow-sm sm:flex-nowrap"
                     >
-                      <ConcertImage concert={concert} className="h-20 w-32 shrink-0 rounded-lg" />
+                      <ConcertImage
+                        concert={concert}
+                        className="h-20 w-32 shrink-0 rounded-lg"
+                      />
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="truncate font-semibold text-[#392A55]">{concert.name}</h3>
+                          <h3 className="truncate font-semibold text-[#392A55]">
+                            {concert.name}
+                          </h3>
                           {concert.source === "user" && <YourEventBadge />}
                         </div>
                         <div className="mt-1">
