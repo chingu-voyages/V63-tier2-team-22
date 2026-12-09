@@ -4,10 +4,8 @@ import {
   CalendarDays,
   UsersRound,
   ClipboardMinus,
-  Megaphone,
   ChartNoAxesColumnIncreasing,
-  Clock3,
-  Layers3,
+  History,
   Settings,
   ArrowRight,
   LayoutGrid,
@@ -29,16 +27,8 @@ const mainMenu = [
   { label: "Calendar", icon: CalendarDays },
   { label: "Attendees", icon: UsersRound },
   { label: "Check-In Summary", icon: ClipboardMinus },
-  { label: "Promotions", icon: Megaphone },
   { label: "Analytics", icon: ChartNoAxesColumnIncreasing },
-  { label: "Event History", icon: Clock3 },
-  { label: "Comparisons", icon: Layers3 },
-];
-
-// Secondary navigation
-const secondaryMenu = [
-  { label: "Team", icon: UsersRound },
-  { label: "Settings", icon: Settings },
+  { label: "Event History", icon: History },
 ];
 
 function Sidebar({
@@ -80,34 +70,6 @@ function Sidebar({
                 <span className="text-[16px]">
                   {isGuest && page === "home" ? "Log out" : item.label}
                 </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Divider */}
-      <div className="mx-[28px] mt-[18px] border-t border-white/65" />
-
-      {/* Secondary Navigation */}
-      <nav aria-label="Account navigation" className="px-[17px] pt-[15px]">
-        <div className="flex flex-col gap-[1px]">
-          {secondaryMenu.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <button
-                key={item.label}
-                type="button"
-                className="flex h-12 w-full items-center gap-5 rounded-lg px-4 text-left transition-colors hover:bg-white/10"
-              >
-                <Icon
-                  size={25}
-                  strokeWidth={1.65}
-                  className="shrink-0 text-white"
-                />
-
-                <span className="text-[16px]">{item.label}</span>
               </button>
             );
           })}
