@@ -9,6 +9,7 @@ import {
   Settings,
   ArrowRight,
   LayoutGrid,
+  EighthNote,
 } from "lucide-react";
 
 type SidebarProps = {
@@ -22,7 +23,8 @@ type SidebarProps = {
 const mainMenu = [
   { label: "Home", icon: House },
   { label: "Dashboard", icon: LayoutGrid },
-  { label: "Concerts", icon: CalendarDays },
+  { label: "Concerts", icon: EighthNote },
+  { label: "Calendar", icon: CalendarDays },
   { label: "Attendees", icon: UsersRound },
   { label: "Check-In Summary", icon: ClipboardMinus },
   { label: "Analytics", icon: ChartNoAxesColumnIncreasing },
