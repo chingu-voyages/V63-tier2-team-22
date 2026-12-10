@@ -8,7 +8,7 @@ import {
   MapPin,
   Megaphone,
   Music2,
-  QrCode,
+  ClipboardMinus,
   Sparkles,
   Ticket,
   UsersRound,
@@ -46,9 +46,10 @@ const features: Feature[] = [
     gradient: "from-[#E33266] to-[#FF8BA7]",
   },
   {
-    icon: QrCode,
-    title: "Check-In",
-    description: "Look attendees up by Registration ID and check them in at the door.",
+    icon: ClipboardMinus,
+    title: "Check-In Summary",
+    description:
+      "View expected attendance, check-in progress, and recent check-ins for each concert.",
     gradient: "from-[#15934E] to-[#4ADE80]",
   },
   {
@@ -61,13 +62,15 @@ const features: Feature[] = [
   {
     icon: ChartNoAxesColumnIncreasing,
     title: "Analytics",
-    description: "Compare expected and actual attendance, revenue and the crowd you drew.",
+    description:
+      "Compare expected and actual attendance, revenue and the crowd you drew.",
     gradient: "from-[#2563EB] to-[#60A5FA]",
   },
   {
     icon: History,
     title: "Event History",
-    description: "Look back at past shows and log the real turnout once the lights go down.",
+    description:
+      "Look back at past shows and log the real turnout once the lights go down.",
     gradient: "from-[#7C3AED] to-[#E879F9]",
   },
 ];
@@ -75,19 +78,35 @@ const features: Feature[] = [
 const steps = [
   {
     title: "Create your concert",
-    description: "Add the date, venue, genre, ticket price and who you expect to show up.",
+    description:
+      "Add the date, venue, genre, ticket price and who you expect to show up.",
   },
   {
     title: "Fill the room",
-    description: "Register attendees and send them AI-written promotional copy.",
+    description:
+      "Register attendees and send them AI-written promotional copy.",
   },
   {
     title: "Check in and learn",
-    description: "Check fans in on the night, then see how the show really did.",
+    description:
+      "Check fans in on the night, then see how the show really did.",
   },
 ];
 
-const genres = ["Pop", "Rock", "Hip-Hop", "R&B", "Country", "EDM", "Jazz", "Indie", "Latin", "Metal", "Folk", "Classical"];
+const genres = [
+  "Pop",
+  "Rock",
+  "Hip-Hop",
+  "R&B",
+  "Country",
+  "EDM",
+  "Jazz",
+  "Indie",
+  "Latin",
+  "Metal",
+  "Folk",
+  "Classical",
+];
 
 function GuestButton({
   onClick,
@@ -146,7 +165,8 @@ function PreviewCard() {
         <h3 className="mt-3 text-lg font-bold">Midnight Echoes Live</h3>
         <p className="mt-1 flex items-center gap-1.5 text-xs text-purple-100">
           <CalendarDays size={13} aria-hidden="true" /> Sat · 8:00 PM
-          <MapPin size={13} className="ml-2" aria-hidden="true" /> Riverside Arena
+          <MapPin size={13} className="ml-2" aria-hidden="true" /> Riverside
+          Arena
         </p>
 
         <div className="mt-4">
@@ -164,8 +184,8 @@ function PreviewCard() {
             <Sparkles size={12} aria-hidden="true" /> AI caption
           </p>
           <p className="mt-1 text-xs leading-5 text-purple-50">
-            The night is almost here. Grab your crew, find your spot up front and get
-            loud. #LiveMusic #MidnightEchoes
+            The night is almost here. Grab your crew, find your spot up front
+            and get loud. #LiveMusic #MidnightEchoes
           </p>
         </div>
       </div>
@@ -217,8 +237,8 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
             </h1>
 
             <p className="mt-5 text-base leading-7 text-purple-100 md:text-lg">
-              VibeTrack helps promoters create concerts, fill the room, check fans in and
-              learn what worked, all without juggling spreadsheets.
+              VibeTrack helps promoters create concerts, fill the room, check
+              fans in and learn what worked, all without juggling spreadsheets.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
@@ -281,7 +301,8 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
             Built for the whole life of a concert
           </h2>
           <p className="mt-3 text-[#81768F]">
-            From the first ticket to the final count, each part of the show has a home.
+            From the first ticket to the final count, each part of the show has
+            a home.
           </p>
         </div>
 
@@ -301,8 +322,12 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
               >
                 <Icon size={24} aria-hidden="true" />
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-[#392A55]">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#81768F]">{description}</p>
+              <h3 className="mt-4 text-lg font-semibold text-[#392A55]">
+                {title}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-[#81768F]">
+                {description}
+              </p>
             </li>
           ))}
         </ul>
@@ -314,8 +339,12 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
           className="absolute left-1/2 top-0 -z-10 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-[#7900F9]/35 blur-3xl"
           aria-hidden="true"
         />
-        <h2 className="text-center text-3xl font-bold md:text-4xl">How it works</h2>
-        <p className="mt-3 text-center text-purple-200">Three steps from idea to encore.</p>
+        <h2 className="text-center text-3xl font-bold md:text-4xl">
+          How it works
+        </h2>
+        <p className="mt-3 text-center text-purple-200">
+          Three steps from idea to encore.
+        </p>
 
         <ol className="relative mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
           {/* Line connecting the steps (desktop) */}
@@ -324,7 +353,10 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
             aria-hidden="true"
           />
           {steps.map((step, i) => (
-            <li key={step.title} className="relative flex flex-col items-center text-center">
+            <li
+              key={step.title}
+              className="relative flex flex-col items-center text-center"
+            >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#7900F9] to-[#E879F9] text-xl font-bold shadow-lg shadow-purple-900/50 ring-4 ring-[#140A2D]">
                 {i + 1}
               </span>
@@ -345,9 +377,12 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
         }}
       >
         <Ticket size={36} className="mx-auto opacity-90" aria-hidden="true" />
-        <h2 className="mt-3 text-3xl font-bold md:text-4xl">Ready for your next show?</h2>
+        <h2 className="mt-3 text-3xl font-bold md:text-4xl">
+          Ready for your next show?
+        </h2>
         <p className="mx-auto mt-3 max-w-[480px] text-purple-100">
-          Jump in with a guest account and try every feature. No sign-up, no setup.
+          Jump in with a guest account and try every feature. No sign-up, no
+          setup.
         </p>
         <div className="mt-7 flex justify-center">
           <GuestButton onClick={onGuestLogin} variant="light" />

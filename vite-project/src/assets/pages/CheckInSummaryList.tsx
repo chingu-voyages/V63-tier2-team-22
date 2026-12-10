@@ -44,8 +44,8 @@ export default function CheckInSummaryList({
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-4 lg:gap-5 lg:flex-nowrap">
-                  <div className="flex lg:flex-col items-center lg:text-right gap-x-1">
+                <div className="flex items-baseline gap-4 lg:gap-5">
+                  <div className="flex items-center lg:text-right gap-x-1">
                     <p className="font-semibold text-purple-700">
                       {concert.expectedAttendance}
                     </p>
