@@ -23,6 +23,56 @@ import CheckInSummary from "./assets/pages/CheckInSummary";
 import HeroCard from "./assets/components/HeroCard";
 import Analytics from "./assets/pages/Analytics";
 import CheckInSummaryList from "./assets/pages/CheckInSummaryList";
+import { Mail, X } from "lucide-react";
+import {
+  describeConcertResult,
+  notifyAboutConcert,
+} from "./api/localFanNotifications";
+
+// Concert details that appear in the local fan email: changing any of them
+// re-sends it with the new details
+const EMAILED_FIELDS = [
+  "name",
+  "date",
+  "time",
+  "location",
+  "description",
+  "genre",
+  "ticketPrice",
+] as const satisfies readonly (keyof Concert)[];
+
+// Header title and subtitle for each page
+const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
+  dashboard: { title: "Dashboard", subtitle: "Manage your concerts" },
+  concerts: { title: "Concerts", subtitle: "Browse and manage your shows" },
+  calendar: { title: "Calendar", subtitle: "See your shows by date" },
+  attendees: { title: "Attendees", subtitle: "Manage your guest lists" },
+  "check-in-summary": {
+    title: "Check-In Summary",
+    subtitle: "Track who's arrived at each show",
+  },
+  "check-in": {
+    title: "Check-In Summary",
+    subtitle: "Track who's arrived at each show",
+  },
+  analytics: { title: "Analytics", subtitle: "See how your shows performed" },
+  "event-history": {
+    title: "Event History",
+    subtitle: "Look back at past shows",
+  },
+};
+
+function getPageHeader(page: string) {
+  return (
+    PAGE_HEADERS[page] ?? {
+      title: page
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" "),
+      subtitle: "",
+    }
+  );
+}
 
 // Retrieve data from sessionStorage
 function getSessionData<T>(key: string, fallback: T): T {
@@ -59,25 +109,22 @@ function App() {
   const stored = useStoredConcerts();
   const attendeeStore = useStoredAttendees();
 
-  // Persist guest-created concerts
-  const [guestConcerts, setGuestConcerts] = useState<Concert[]>(() =>
-    getSessionData<Concert[]>("vibetrack_guest_concerts", []),
-  );
-
+  // Guest concerts used to live only in this tab's sessionStorage, so they
+  // vanished with the tab while their attendees (in Firestore) stayed. Move
+  // any left over into Firestore once, alongside everything else.
+  const { saveConcert } = stored;
   useEffect(() => {
-    sessionStorage.setItem(
-      "vibetrack_guest_concerts",
-      JSON.stringify(guestConcerts),
-    );
-  }, [guestConcerts]);
+    if (stored.status !== "ready") return;
+    const leftover = getSessionData<Concert[]>("vibetrack_guest_concerts", []);
+    sessionStorage.removeItem("vibetrack_guest_concerts");
+    for (const concert of leftover) {
+      saveConcert({ ...concert, id: String(concert.id) }).catch((err) =>
+        console.error("Couldn't save a guest concert to Firestore:", err),
+      );
+    }
+  }, [stored.status, saveConcert]);
 
-  // Merge stored concerts and guest concerts
-  const guestIds = new Set(guestConcerts.map((c) => c.id));
-
-  const concerts = [
-    ...stored.concerts.filter((c) => !guestIds.has(c.id)),
-    ...guestConcerts,
-  ];
+  const concerts = stored.concerts;
 
   // Only concerts created by the user, with live check-in counts
   const myConcerts = concerts
@@ -187,51 +234,69 @@ function App() {
     setIsFormOpen(true);
   };
 
+  // Result of emailing local fans about a concert, shown as a banner
+  const [fanNotice, setFanNotice] = useState<{
+    tone: "info" | "success" | "error";
+    text: string;
+  } | null>(null);
+
+  // An upcoming concert was created or changed: email local attendees nearby
+  const announceToLocalFans = async (
+    concert: Concert,
+    trigger: "new" | "updated",
+  ) => {
+    if (concert.date < todayISO()) return;
+
+    setFanNotice({
+      tone: "info",
+      text: `Looking for local attendees near ${concert.location}…`,
+    });
+    try {
+      const result = await notifyAboutConcert(String(concert.id), trigger);
+      setFanNotice({
+        tone: result.error ? "error" : result.sent > 0 ? "success" : "info",
+        text: describeConcertResult(concert.name, trigger, result),
+      });
+    } catch (err) {
+      setFanNotice({
+        tone: "error",
+        text:
+          err instanceof Error ? err.message : "Couldn't notify local fans.",
+      });
+    }
+  };
+
   // Save concert
   const handleSaveConcert = async (values: ConcertFormValues) => {
-    if (isGuest) {
-      if (editingConcert) {
-        const edited = {
-          ...editingConcert,
-          ...values,
-        };
+    let saved: Concert;
+    let trigger: "new" | "updated" | null = null;
 
-        setGuestConcerts((prev) =>
-          prev.some((c) => c.id === edited.id)
-            ? prev.map((c) => (c.id === edited.id ? edited : c))
-            : [...prev, edited],
-        );
-      } else {
-        const now = Date.now();
-
-        setGuestConcerts((prev) => [
-          ...prev,
-          {
-            id: `guest-${now}`,
-            source: "user",
-            createdAt: now,
-            ...values,
-          },
-        ]);
+    // Guests and logged-in users are the same anonymous Firebase user, so
+    // both save to Firestore (where their attendees already live)
+    if (editingConcert) {
+      saved = { ...editingConcert, ...values };
+      await stored.saveConcert(saved);
+      // Re-announce only when something fans see in the email changed
+      if (EMAILED_FIELDS.some((key) => editingConcert[key] !== saved[key])) {
+        trigger = "updated";
       }
     } else {
-      if (editingConcert) {
-        await stored.saveConcert({
-          ...editingConcert,
-          ...values,
-        });
-      } else {
-        await stored.saveConcert({
-          source: "user",
-          createdAt: Date.now(),
-          ...values,
-        });
-      }
+      const concert: Omit<Concert, "id"> = {
+        source: "user",
+        createdAt: Date.now(),
+        ...values,
+      };
+      const id = await stored.saveConcert(concert);
+      saved = { ...concert, id };
+      trigger = "new";
     }
 
     // Close modal only after successful save
     setIsFormOpen(false);
     setEditingConcert(null);
+
+    // Runs in the background; the result shows in a banner
+    if (trigger) void announceToLocalFans(saved, trigger);
   };
 
   // Open Check-In
@@ -274,9 +339,39 @@ function App() {
 
       {/* Main Layout */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header />
+        {isGuest || isLogin ? (
+          <Header {...getPageHeader(currentPage)} />
+        ) : (
+          <Header />
+        )}
 
         <main className="flex w-full flex-1 flex-col gap-4 px-5 pt-4 pb-6">
+          {fanNotice && (isGuest || isLogin) && (
+            <div
+              role={fanNotice.tone === "error" ? "alert" : "status"}
+              className={`flex items-start justify-between gap-4 rounded-xl border px-4 py-3 text-sm ${
+                fanNotice.tone === "success"
+                  ? "border-green-200 bg-green-50 text-green-800"
+                  : fanNotice.tone === "error"
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-purple-200 bg-purple-50 text-purple-800"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {fanNotice.text}
+              </span>
+              <button
+                type="button"
+                onClick={() => setFanNotice(null)}
+                aria-label="Dismiss"
+                className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
           {!isGuest && !isLogin ? (
             <Home onGuestLogin={handleGuestLogin} onLogin={handleLogin} />
           ) : currentPage === "attendees" ? (

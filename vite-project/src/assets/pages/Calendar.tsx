@@ -6,25 +6,26 @@ import classicThemePlugin from "@fullcalendar/react/themes/classic";
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/classic/theme.css";
 import "@fullcalendar/react/themes/classic/palette.css";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import type { Concert } from "../../types/concert";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  X,
+} from "lucide-react";
 import ConcertImage from "../components/ConcertImage";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { formatDate, formatTime, type Concert } from "../../types/concert";
 
 type CalendarProps = {
   concerts: Concert[];
 };
 
-// Date formatter for upcoming concerts
-const eventDateFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-function Calendar({ concerts }: CalendarProps) {
+export default function Calendar({ concerts }: CalendarProps) {
   // Filter upcoming concerts based on the current calendar date
   const [calendarDate, setCalendarDate] = useState(() => new Date());
+  const [selectedConcert, setSelectedConcert] = useState<Concert | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const nextMonth = new Date(
     calendarDate.getFullYear(),
@@ -51,6 +52,14 @@ function Calendar({ concerts }: CalendarProps) {
     start: concert.date,
     allDay: true,
   }));
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (selectedConcert && dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [selectedConcert]);
 
   return (
     <div
@@ -108,7 +117,17 @@ function Calendar({ concerts }: CalendarProps) {
           }}
           fixedWeekCount={false}
           events={calendarEvents}
+          eventClick={(event) => {
+            // Find and store the concert clicked by the user for concert details modal
+            const concert = concerts.find(
+              (concert) => String(concert.id) === event.event.id,
+            );
+            if (concert) {
+              setSelectedConcert(concert);
+            }
+          }}
           eventColor="#7008e7"
+          eventClass="cursor-pointer"
           eventContrastColor="#ffffff"
           height="100%"
           buttonClass={({ isSelected }) =>
@@ -117,7 +136,6 @@ function Calendar({ concerts }: CalendarProps) {
           datesSet={({ view }) => setCalendarDate(view.calendar.getDate())}
         />
       </div>
-
       <aside className="flex flex-col gap-10">
         <div>
           <h1 className="font-semibold">Upcoming Events</h1>
@@ -138,7 +156,7 @@ function Calendar({ concerts }: CalendarProps) {
                       dateTime={`${concert.date}T${concert.time}`}
                       className="block"
                     >
-                      {`${eventDateFormatter.format(new Date(concert.date))} • ${concert.time}`}
+                      {formatDate(concert.date)} • {formatTime(concert.time)}
                     </time>
                   </div>
                 </li>
@@ -147,8 +165,52 @@ function Calendar({ concerts }: CalendarProps) {
           )}
         </div>
       </aside>
+      {/* Concert details modal */}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="concert-details-title"
+        onClose={() => setSelectedConcert(null)}
+        className="m-auto w-11/12 max-w-md rounded-xl bg-white p-6 shadow-lg backdrop:bg-black/50"
+      >
+        {selectedConcert && (
+          <div className="flex items-center gap-4">
+            <div className="min-w-0">
+              <ConcertImage
+                concert={selectedConcert}
+                className="size-30 shrink-0 rounded-md"
+                alt=""
+              ></ConcertImage>
+              <h2
+                className="mt-3 text-xl font-semibold"
+                id="concert-details-title"
+              >
+                {selectedConcert.name}
+              </h2>
+              <div className="flex items-center text-sm text-gray-600 gap-2 mt-3">
+                <CalendarDays size={18} className="shrink-0 text-[#7900F9]" />
+                <p>
+                  {formatDate(selectedConcert.date)} ·{" "}
+                  {formatTime(selectedConcert.time)}
+                </p>
+              </div>
+              <div className="flex items-center text-sm text-gray-600 gap-2">
+                <MapPin size={18} className="shrink-0 text-[#7900F9]" />
+                <p>{selectedConcert.location}</p>
+              </div>
+            </div>
+
+            <form method="dialog" className="ml-auto self-start shrink-0">
+              <button
+                type="submit"
+                aria-label="Close concert details"
+                className="cursor-pointer"
+              >
+                <X aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
-
-export default Calendar;

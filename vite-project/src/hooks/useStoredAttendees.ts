@@ -3,11 +3,10 @@ import { collection, onSnapshot } from "firebase/firestore";
 
 import {
   onAuthStateChanged,
-  signInAnonymously,
   type User,
 } from "firebase/auth";
 
-import { auth, db } from "../firebase/config";
+import { auth, db, ensureAnonymousSignIn } from "../firebase/config";
 import type { Attendee } from "../assets/components/AttendeeForm";
 
 export function useStoredAttendees() {
@@ -30,7 +29,7 @@ export function useStoredAttendees() {
         setAttendees([]);
 
         try {
-          await signInAnonymously(auth);
+          await ensureAnonymousSignIn();
         } catch (err) {
           console.error("Firebase authentication error:", err);
 
