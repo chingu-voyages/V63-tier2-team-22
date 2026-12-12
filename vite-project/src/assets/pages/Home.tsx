@@ -10,7 +10,6 @@ import {
   Music2,
   ClipboardMinus,
   Sparkles,
-  Ticket,
   UsersRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -367,26 +366,6 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* Closing call to action */}
-      <section
-        className="relative isolate overflow-hidden rounded-3xl bg-cover bg-center px-6 py-14 text-center text-white md:px-12"
-        style={{
-          backgroundImage: `linear-gradient(120deg, rgba(91, 0, 194, 0.95), rgba(176, 70, 255, 0.85)), url(${concertBanner})`,
-        }}
-      >
-        <Ticket size={36} className="mx-auto opacity-90" aria-hidden="true" />
-        <h2 className="mt-3 text-3xl font-bold md:text-4xl">
-          Ready for your next show?
-        </h2>
-        <p className="mx-auto mt-3 max-w-[480px] text-purple-100">
-          Jump in with a guest account and try every feature. No sign-up, no
-          setup.
-        </p>
-        <div className="mt-7 flex justify-center">
-          <GuestButton onClick={onGuestLogin} variant="light" />
-        </div>
       </section>
     </div>
   );

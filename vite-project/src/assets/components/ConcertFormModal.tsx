@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import type { Concert, ConcertFormValues } from "../../types/concert";
 import { AGE_GROUPS, GENRES, todayISO } from "../../types/concert";
 import type { AgeGroupKey, AgeGroups } from "../../types/concert";
+import LocationInput from "./LocationInput";
 
 type ConcertFormModalProps = {
   isOpen: boolean;
@@ -262,11 +263,10 @@ function ConcertFormModal({
           </div>
 
           <Field label="Location" error={errors.location}>
-            <input
-              type="text"
+            <LocationInput
               value={values.location}
-              onChange={(e) => update("location", e.target.value)}
-              placeholder="e.g. Riverside Arena"
+              onChange={(location) => update("location", location)}
+              placeholder="Venue, City, ST (e.g. Riverside Arena, Austin, TX)"
               className={inputClass}
             />
           </Field>

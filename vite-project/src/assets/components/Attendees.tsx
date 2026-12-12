@@ -13,9 +13,15 @@ import {
   CalendarDays,
   SlidersHorizontal,
   UserRound,
+  Mail,
+  X,
 } from "lucide-react";
 
 import PromoEmailModal from "./PromoEmailModal";
+import {
+  describeAttendeeResult,
+  notifyAttendee,
+} from "../../api/localFanNotifications";
 import AttendeeForm, {
   type Attendee,
   type AttendeeInput,
@@ -31,11 +37,10 @@ import {
 
 import {
   onAuthStateChanged,
-  signInAnonymously,
   type User,
 } from "firebase/auth";
 
-import { auth, db } from "../../firebase/config";
+import { auth, db, ensureAnonymousSignIn } from "../../firebase/config";
 
 type StatusFilter = "all" | "checked" | "notChecked";
 type SortOption = "recent" | "oldest" | "name";
@@ -72,7 +77,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
         setUser(null);
 
         try {
-          await signInAnonymously(auth);
+          await ensureAnonymousSignIn();
         } catch (err) {
           console.error("Firebase authentication error:", err);
           if (active) {
@@ -119,6 +124,28 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
     return unsubscribe;
   }, [user]);
 
+  // Result of emailing a just-saved attendee about upcoming concerts near them
+  const [fanNotice, setFanNotice] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  // If the attendee is a local fan of a past concert, email them about the
+  // upcoming concerts near them. Runs in the background after a save.
+  const emailIfLocalFan = async (attendeeId: string, name: string) => {
+    try {
+      const text = describeAttendeeResult(name, await notifyAttendee(attendeeId));
+      if (text) {
+        setFanNotice({ tone: text.startsWith("Emailed") ? "success" : "error", text });
+      }
+    } catch (err) {
+      setFanNotice({
+        tone: "error",
+        text: err instanceof Error ? err.message : "Couldn't email this attendee.",
+      });
+    }
+  };
+
   const handleSave = async (data: AttendeeInput): Promise<void> => {
     if (!user) {
       throw new Error("User is not authenticated.");
@@ -134,6 +161,11 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
         await updateDoc(attendeeRef, {
           ...data,
         });
+
+        const changed = (Object.keys(data) as (keyof AttendeeInput)[]).some(
+          (key) => data[key] !== editingAttendee[key],
+        );
+        if (changed) void emailIfLocalFan(editingAttendee.id, data.name);
       } else {
         // Create attendee
         const attendeeRef = doc(attendeesRef);
@@ -146,6 +178,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
 
         await setDoc(attendeeRef, newAttendee);
         setPromoAttendee(newAttendee); // show their promotional copy right away
+        void emailIfLocalFan(newAttendee.id, newAttendee.name);
       }
 
       setEditingAttendee(null);
@@ -272,6 +305,30 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
           >
             {error}
           </p>
+        )}
+
+        {fanNotice && (
+          <div
+            role={fanNotice.tone === "error" ? "alert" : "status"}
+            className={`mb-4 flex items-start justify-between gap-4 rounded-lg p-3 text-sm ${
+              fanNotice.tone === "success"
+                ? "bg-green-50 text-green-800"
+                : "bg-red-100 text-red-700"
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Mail size={16} className="shrink-0" aria-hidden="true" />
+              {fanNotice.text}
+            </span>
+            <button
+              type="button"
+              onClick={() => setFanNotice(null)}
+              aria-label="Dismiss"
+              className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100"
+            >
+              <X size={16} />
+            </button>
+          </div>
         )}
 
         {/* Page title */}
