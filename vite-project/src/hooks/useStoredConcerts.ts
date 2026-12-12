@@ -2,9 +2,9 @@
 // users/{uid}/concerts — same per-user layout as the Attendees page.
 import { useEffect, useState } from "react";
 import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
-import { onAuthStateChanged, signInAnonymously, type User } from "firebase/auth";
+import { onAuthStateChanged, type User } from "firebase/auth";
 
-import { auth, db } from "../firebase/config";
+import { auth, db, ensureAnonymousSignIn } from "../firebase/config";
 import type { Concert } from "../types/concert";
 
 export type StoredConcertsStatus = "loading" | "ready" | "error";
@@ -28,7 +28,7 @@ export function useStoredConcerts() {
     return onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       if (!currentUser) {
-        signInAnonymously(auth).catch((err) => {
+        ensureAnonymousSignIn().catch((err) => {
           console.error("Firebase authentication error:", err);
           setError("Unable to connect to the database.");
           setStatus("error");
@@ -59,14 +59,17 @@ export function useStoredConcerts() {
     );
   }, [user]);
 
-  // Create (no id) or overwrite (existing id) a concert
-  const saveConcert = async (concert: Omit<Concert, "id"> & { id?: Concert["id"] }) => {
+  // Create (no id) or overwrite (existing id) a concert; resolves to its id
+  const saveConcert = async (
+    concert: Omit<Concert, "id"> & { id?: Concert["id"] },
+  ): Promise<string> => {
     if (!user) throw new Error("Not connected to the database yet. Try again in a moment.");
 
     const concertsRef = collection(db, "users", user.uid, "concerts");
     const ref = concert.id !== undefined ? doc(concertsRef, String(concert.id)) : doc(concertsRef);
     // The id is the document key, not a stored field
     await setDoc(ref, withoutUndefined({ ...concert, id: undefined }));
+    return ref.id;
   };
 
   return { concerts, status, error, saveConcert };
