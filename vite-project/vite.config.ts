@@ -20,7 +20,7 @@ function netlifyFunctionsInDev(): Plugin {
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '')
-      for (const key of ['ANTHROPIC_API_KEY', 'GMAIL_USER', 'GMAIL_APP_PASSWORD', 'VITE_FIREBASE_PROJECT_ID']) {
+      for (const key of ['ANTHROPIC_API_KEY', 'GMAIL_USER', 'GMAIL_APP_PASSWORD', 'VITE_FIREBASE_PROJECT_ID', 'SETLISTFM_API_KEY']) {
         // A variable set in the shell still wins over the .env files.
         if (env[key] && (!process.env[key] || keysFromEnvFiles.has(key))) {
           process.env[key] = env[key].trim()

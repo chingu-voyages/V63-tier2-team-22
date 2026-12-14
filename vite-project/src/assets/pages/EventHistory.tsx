@@ -28,15 +28,34 @@ import {
   formatTime,
   todayISO,
 } from "../../types/concert";
-import type { RecentStatus } from "../../hooks/useRecentConcerts";
+import type { RecentConcerts } from "../../hooks/useRecentConcerts";
 
 type EventHistoryProps = {
-  recent: Concert[]; // real concerts from MusicBrainz
+  recent: RecentConcerts; // real-world concerts (setlist.fm or MusicBrainz)
   owned: Concert[]; // concerts the user created (any date)
   upcomingArtists: string[]; // artists on the Upcoming list
-  status: RecentStatus;
-  error: string;
   onEdit: (concert: Concert) => void;
+};
+
+// Credit line for whichever source the list came from (setlist.fm requires one)
+const SOURCE_CREDIT = {
+  "setlist.fm": {
+    name: "setlist.fm",
+    url: "https://www.setlist.fm",
+    note: "the setlist wiki",
+  },
+  musicbrainz: {
+    name: "MusicBrainz",
+    url: "https://musicbrainz.org",
+    note: "a community-maintained music database",
+  },
+} as const;
+
+const fetchedAgo = (time: number) => {
+  const hours = Math.round((Date.now() - time) / 3_600_000);
+  if (hours < 1) return "less than an hour ago";
+  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  return `${Math.round(hours / 24)} days ago`;
 };
 
 type Window = 7 | 14 | 30;
@@ -67,13 +86,12 @@ const turnoutOf = (c: Concert) =>
     : Math.round((c.actualAttendance / c.expectedAttendance) * 100);
 
 function EventHistory({
-  recent,
+  recent: recentResult,
   owned,
   upcomingArtists,
-  status,
-  error,
   onEdit,
 }: EventHistoryProps) {
+  const { concerts: recent, status, source, fetchedAt, stale } = recentResult;
   const [search, setSearch] = useState("");
   const [windowDays, setWindowDays] = useState<Window>(30);
   const [show, setShow] = useState<Show>("all");
@@ -170,17 +188,27 @@ function EventHistory({
           </p>
         </div>
 
-        {(status === "loading" || status === "waiting") && (
+        {status === "loading" && (
           <p className="mb-6 rounded-lg bg-purple-100 p-3 text-sm text-purple-800">
-            Loading recent concerts from MusicBrainz…
+            Loading recent concerts…
           </p>
         )}
-        {status === "error" && (
+        {status === "unavailable" && (
           <p
-            role="alert"
-            className="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            role="status"
+            className="mb-6 rounded-lg bg-[#F5EDFF] p-3 text-sm text-[#5B3F86]"
           >
-            Couldn't load recent concerts ({error}).
+            Real-world concerts are temporarily unavailable. Showing your own
+            past events for now.
+          </p>
+        )}
+        {status === "ready" && stale && fetchedAt && (
+          <p
+            role="status"
+            className="mb-6 rounded-lg bg-[#F5EDFF] p-3 text-sm text-[#5B3F86]"
+          >
+            Showing real-world concerts saved {fetchedAgo(fetchedAt)}. The
+            concert database is temporarily unavailable.
           </p>
         )}
 
@@ -307,7 +335,7 @@ function EventHistory({
 
         {/* Timeline */}
         {filtered.length === 0 ? (
-          status === "ready" || status === "error" ? (
+          status !== "loading" ? (
             <div className="rounded-xl border border-[#EEE5FA] bg-white px-6 py-14 text-center">
               <History size={35} className="mx-auto mb-3 text-[#A777E8]" />
               <h3 className="font-semibold text-[#35254E]">
@@ -460,10 +488,21 @@ function EventHistory({
           </div>
         )}
 
-        <p className="mt-10 text-center text-xs text-[#A89DB8]">
-          Concert history from MusicBrainz, a community-maintained music
-          database. Coverage varies by artist and region.
-        </p>
+        {source && (
+          <p className="mt-10 text-center text-xs text-[#A89DB8]">
+            Concert history from{" "}
+            <a
+              href={SOURCE_CREDIT[source].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-[#7900F9]"
+            >
+              {SOURCE_CREDIT[source].name}
+            </a>
+            , {SOURCE_CREDIT[source].note}. Coverage varies by artist and
+            region.
+          </p>
+        )}
       </div>
       {remainingCount > 0 && (
         <div className="mt-8 flex justify-center">

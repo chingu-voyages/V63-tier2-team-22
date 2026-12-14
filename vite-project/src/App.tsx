@@ -202,9 +202,7 @@ function App() {
     ),
   ];
 
-  const recent = useRecentConcerts(
-    live.status === "loading" ? null : upcomingArtists,
-  );
+  const recent = useRecentConcerts();
 
   // Guest login
   const handleGuestLogin = () => {
@@ -387,11 +385,9 @@ function App() {
             />
           ) : currentPage === "event-history" ? (
             <EventHistory
-              recent={recent.concerts}
+              recent={recent}
               owned={myConcerts}
               upcomingArtists={upcomingArtists}
-              status={recent.status}
-              error={recent.error}
               onEdit={openEditConcert}
             />
           ) : currentPage === "calendar" ? (
