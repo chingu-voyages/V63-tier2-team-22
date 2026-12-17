@@ -29,7 +29,7 @@ const mainMenu = [
   { label: "Attendees", icon: UsersRound },
   { label: "Check-In Summary", icon: ClipboardMinus },
   { label: "Analytics", icon: ChartNoAxesColumnIncreasing },
-  { label: "Concert History", icon: History },
+  { label: "Concert History", icon: History, page: "event-history" },
 ];
 
 function Sidebar({
@@ -70,7 +70,8 @@ function Sidebar({
         <nav aria-label="Main navigation" className="px-[17px] pt-[20px]">
           <div className="flex flex-col gap-[1px]">
             {mainMenu.map((item) => {
-              const page = item.label.toLowerCase().replace(/\s+/g, "-");
+              const page =
+                item.page ?? item.label.toLowerCase().replace(/\s+/g, "-");
               const Icon = isGuest && page === "home" ? LogOut : item.icon;
               const isActive = currentPage === page;
               return (
