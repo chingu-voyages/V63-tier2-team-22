@@ -94,7 +94,7 @@ function GuestDashboard({
         <button
           type="button"
           onClick={() => onNavigate("concerts")}
-          className="mt-4 flex w-fit items-center gap-2 rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-medium hover:bg-purple-700"
+          className="mt-4 flex w-fit items-center gap-2 rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-medium hover:bg-purple-700 cursor-pointer"
         >
           Concerts
         </button>
@@ -139,13 +139,13 @@ function GuestDashboard({
       </section>
 
       <section className="rounded-xl border border-purple-100 bg-white p-6">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-xl font-bold">Your Concerts</h2>
 
           <button
             type="button"
             onClick={() => onNavigate("concerts")}
-            className="text-sm text-purple-700 hover:underline"
+            className="text-sm text-purple-700 hover:underline cursor-pointer"
           >
             View All Current and Upcoming Concerts
           </button>
@@ -159,13 +159,13 @@ function GuestDashboard({
 
             <p className="mt-2 max-w-md text-sm text-gray-600">
               Create your first concert to start managing attendees, check-ins,
-              and event performance.
+              and concert performance.
             </p>
 
             <button
               type="button"
               onClick={() => onNavigate("concerts")}
-              className="mt-5 flex items-center gap-2 rounded-lg bg-purple-700 px-5 py-3 text-white hover:bg-purple-800"
+              className="mt-5 flex items-center gap-2 rounded-lg bg-purple-700 px-5 py-3 text-white hover:bg-purple-800 cursor-pointer"
             >
               <Plus size={18} />
               Create Concert
@@ -217,7 +217,7 @@ function GuestDashboard({
                 key={action.label}
                 type="button"
                 onClick={() => onNavigate(action.page)}
-                className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-purple-100 bg-white px-5 py-5 text-left transition hover:border-purple-200 hover:bg-purple-50/40"
+                className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-purple-100 bg-white px-5 py-5 text-left transition hover:border-purple-200 hover:bg-purple-50/40 cursor-pointer"
               >
                 <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-100/80 text-purple-600 transition group-hover:bg-purple-100">
                   <Icon size={24} />
