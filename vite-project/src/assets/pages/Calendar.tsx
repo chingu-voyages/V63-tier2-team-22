@@ -181,21 +181,24 @@ export default function Calendar({ concerts }: CalendarProps) {
                 alt=""
               ></ConcertImage>
               <h2
-                className="mt-3 text-xl font-semibold"
+                className="mt-3 text-xl font-semibold text-[#392A55]"
                 id="concert-details-title"
               >
                 {selectedConcert.name}
               </h2>
-              <div className="flex items-center text-sm text-gray-600 gap-2 mt-3">
+              <div className="flex items-center text-sm text-[#6F627D] gap-2 mt-3">
                 <CalendarDays size={18} className="shrink-0 text-[#7900F9]" />
                 <p>
                   {formatDate(selectedConcert.date)} ·{" "}
                   {formatTime(selectedConcert.time)}
                 </p>
               </div>
-              <div className="flex items-center text-sm text-gray-600 gap-2">
+              <div className="flex items-center text-sm text-[#6F627D] gap-2">
                 <MapPin size={18} className="shrink-0 text-[#7900F9]" />
                 <p>{selectedConcert.location}</p>
+              </div>
+              <div className="mt-3 text-[#6F627D]">
+                <p>{selectedConcert.description}</p>
               </div>
             </div>
 
