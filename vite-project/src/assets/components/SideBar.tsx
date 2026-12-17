@@ -29,7 +29,7 @@ const mainMenu = [
   { label: "Attendees", icon: UsersRound },
   { label: "Check-In Summary", icon: ClipboardMinus },
   { label: "Analytics", icon: ChartNoAxesColumnIncreasing },
-  { label: "Event History", icon: History },
+  { label: "Concert History", icon: History },
 ];
 
 function Sidebar({
@@ -83,7 +83,7 @@ function Sidebar({
                     isActive
                       ? "bg-gradient-to-r from-purple-800 to-purple-600"
                       : "hover:bg-white/10"
-                  }`}
+                  } cursor-pointer`}
                 >
                   <Icon
                     size={25}

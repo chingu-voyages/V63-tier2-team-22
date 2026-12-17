@@ -126,7 +126,7 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[#26153B]">
-              Event Analytics
+              Concert Analytics
             </h1>
             <p className="mt-1 text-sm text-[#81768F]">
               Check turnout, ticket revenue, and crowd breakdown by show.
@@ -140,11 +140,11 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
               setAnalysis("");
               setError("");
             }}
-            aria-label="Select event for analytics"
+            aria-label="Select concert for analytics"
             className="rounded-xl border border-[#CEC4DD] bg-white px-4 py-3 text-sm text-[#35254E] outline-none focus:border-[#7900F9]"
           >
             {userConcerts.length === 0 ? (
-              <option value="">No events yet</option>
+              <option value="">No concerts yet</option>
             ) : (
               userConcerts.map((c) => (
                 <option key={c.id} value={String(c.id)}>
@@ -223,9 +223,9 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
               type="button"
               disabled={!selectedConcert || loading}
               onClick={handleRunAnalysis}
-              className="rounded-xl bg-[#7900F9] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#6500D1] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-[#7900F9] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#6500D1] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              {loading ? "Running..." : "AI Post-Event Report"}
+              {loading ? "Running..." : "Generate Post-Concert AI Report"}
             </button>
           </div>
 
@@ -243,7 +243,7 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
             <p className="mt-5 text-sm text-[#81768F]">
               {userConcerts.length === 0
                 ? "Create a concert first to see its analytics."
-                : "Pick a concert and click AI Post-Event Report to generate the breakdown."}
+                : "Pick a concert and click Generate Post-Concert AI Report to see the breakdown."}
             </p>
           )}
         </section>
