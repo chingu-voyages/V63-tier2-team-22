@@ -35,10 +35,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 
-import {
-  onAuthStateChanged,
-  type User,
-} from "firebase/auth";
+import { onAuthStateChanged, type User } from "firebase/auth";
 
 import { auth, db, ensureAnonymousSignIn } from "../../firebase/config";
 
@@ -49,7 +46,9 @@ type AttendeesProps = {
   concerts?: Concert[]; // used to give the AI promo the full concert details
 };
 
-export default function Attendees({ concerts: availableConcerts = [] }: AttendeesProps) {
+export default function Attendees({
+  concerts: availableConcerts = [],
+}: AttendeesProps) {
   // Attendee whose promotional email is open (opens automatically after adding one)
   const [promoAttendee, setPromoAttendee] = useState<Attendee | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
@@ -134,14 +133,21 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
   // upcoming concerts near them. Runs in the background after a save.
   const emailIfLocalFan = async (attendeeId: string, name: string) => {
     try {
-      const text = describeAttendeeResult(name, await notifyAttendee(attendeeId));
+      const text = describeAttendeeResult(
+        name,
+        await notifyAttendee(attendeeId),
+      );
       if (text) {
-        setFanNotice({ tone: text.startsWith("Emailed") ? "success" : "error", text });
+        setFanNotice({
+          tone: text.startsWith("Emailed") ? "success" : "error",
+          text,
+        });
       }
     } catch (err) {
       setFanNotice({
         tone: "error",
-        text: err instanceof Error ? err.message : "Couldn't email this attendee.",
+        text:
+          err instanceof Error ? err.message : "Couldn't email this attendee.",
       });
     }
   };
@@ -282,7 +288,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
   ];
 
   const tabClass = (active: boolean) =>
-    `flex items-center gap-2 rounded-xl px-4 py-3
+    `flex cursor-pointer items-center gap-2 rounded-xl px-4 py-3
      text-sm font-medium transition ${
        active
          ? "bg-[#7900F9] text-white shadow-sm"
@@ -324,7 +330,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
               type="button"
               onClick={() => setFanNotice(null)}
               aria-label="Dismiss"
-              className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100"
+              className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100 cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -336,7 +342,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
           <div>
             <h1 className="text-2xl font-bold text-[#26153B]">Attendees</h1>
             <p className="mt-1 text-sm text-[#81768F]">
-              View and manage your event attendees.
+              View and manage your concert attendees.
             </p>
           </div>
 
@@ -344,7 +350,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
             type="button"
             onClick={handleAdd}
             disabled={!user}
-            className="flex items-center gap-2 rounded-xl bg-[#7900F9] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#6500D1] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-[#7900F9] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#6500D1] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <Plus size={18} />
             Add Attendee
@@ -468,7 +474,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
             className="rounded-xl border border-[#CEC4DD]
                        bg-white px-4 py-3 text-sm text-[#35254E]"
           >
-            <option value="all">Event: All Events</option>
+            <option value="all">Concert: All Concerts</option>
             {attendeeConcertNames.map((concert) => (
               <option key={concert} value={concert}>
                 {concert}
@@ -499,7 +505,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
             className="flex items-center gap-2 rounded-xl
                        border border-[#CEC4DD] bg-white
                        px-4 py-3 text-sm text-[#35254E]
-                       hover:bg-purple-50"
+                       hover:bg-purple-50 cursor-pointer"
           >
             <SlidersHorizontal size={18} className="text-[#7900F9]" />
             Reset Filters
@@ -522,7 +528,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
                 <th className="px-3 py-3">Attendee</th>
                 <th className="px-3 py-3">Email</th>
                 <th className="px-3 py-3">Registration ID</th>
-                <th className="px-3 py-3">Event</th>
+                <th className="px-3 py-3">Concert</th>
                 <th className="px-3 py-3">Status</th>
                 <th className="px-3 py-3">Actions</th>
               </tr>
@@ -617,25 +623,25 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
 
                   <td className="rounded-r-xl border-y border-r border-[#EEE5FA] px-3 py-3">
                     <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setPromoAttendee(attendee)}
-                      aria-label={`Promotional email for ${attendee.name}`}
-                      title="AI promotional email"
-                      className="rounded-lg p-2 text-[#7900F9]
-                                 hover:bg-[#EEE2FF]"
-                    >
-                      <Sparkles size={17} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(attendee)}
-                      aria-label={`Edit ${attendee.name}`}
-                      className="rounded-lg p-2 text-[#7900F9]
-                                 hover:bg-[#EEE2FF]"
-                    >
-                      <Pencil size={17} />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setPromoAttendee(attendee)}
+                        aria-label={`Promotional email for ${attendee.name}`}
+                        title="AI promotional email"
+                        className="rounded-lg p-2 text-[#7900F9]
+                                 hover:bg-[#EEE2FF] cursor-pointer"
+                      >
+                        <Sparkles size={17} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(attendee)}
+                        aria-label={`Edit ${attendee.name}`}
+                        className="rounded-lg p-2 text-[#7900F9]
+                                 hover:bg-[#EEE2FF] cursor-pointer"
+                      >
+                        <Pencil size={17} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -663,7 +669,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
                   onClick={handleAdd}
                   disabled={!user}
                   className="mt-5 rounded-xl bg-[#7900F9]
-                             px-5 py-2.5 text-sm font-medium text-white"
+                             px-5 py-2.5 text-sm font-medium text-white cursor-pointer"
                 >
                   Add Attendee
                 </button>

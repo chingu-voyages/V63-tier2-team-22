@@ -8,6 +8,15 @@ Built by **Chingu Voyage 63 - Tier 2 - Team 22**.
 
 
 ---
+## Meet the Team
+
+| Name                  | Role                    | Links                                                                                                                  |
+| :--- | :---           | :--- |
+| **Cameron Frazier**   | Developer               | [GitHub](https://github.com/CameronIFrazier) / [LinkedIn](https://www.linkedin.com/in/cameron-frazier-452b06383/)      |
+| **Damaris Saavedra**  | Developer/Product Owner | [GitHub](https://github.com/damarisaavedra25) / [LinkedIn](https://www.linkedin.com/in/damaris-saavedra/)              |
+| **Luna Dong**         | UX Designer             | [GitHub](https://github.com/Luna4423-arch) / [LinkedIn](https://www.linkedin.com/in/ling-dong-801b131aa/)                   |
+| **Chloe Jo**          | Developer               | [GitHub](https://github.com/chloejo-dev) / [LinkedIn](https://www.linkedin.com/in/chloe-hyeyoon-jo/)                   |
+| **Maneesh Vasani**    | Scrum Master            | [GitHub](https://github.com/mvasani) / [LinkedIn](https://www.linkedin.com/in/maneeshvasani/)   |
 
 ## Project Overview
 
@@ -211,17 +220,6 @@ V63-tier2-team-22/
 ```
 
 ---
-## Meet the Team
-
-| Name                  | Role                    | Links                                                                                                                  |
-| :--- | :---           | :--- |
-| **Cameron Frazier**   | Developer               | [GitHub](https://github.com/CameronIFrazier) / [LinkedIn](https://www.linkedin.com/in/cameron-frazier-452b06383/)      |
-| **Damaris Saavedra**  | Developer/Product Owner | [GitHub](https://github.com/damarisaavedra25) / [LinkedIn](https://www.linkedin.com/in/damaris-saavedra/)              |
-| **Luna Dong**         | UX Designer             | [GitHub](https://github.com/Luna4423-arch) / [LinkedIn](https://www.linkedin.com/in/ling-dong-801b131aa/)                   |
-| **Chloe Jo**          | Developer               | [GitHub](https://github.com/chloejo-dev) / [LinkedIn](https://www.linkedin.com/in/chloe-hyeyoon-jo/)                   |
-| **Maneesh Vasani**    | Scrum Master            | [GitHub](https://github.com/mvasani) / [LinkedIn](https://www.linkedin.com/in/maneeshvasani/)   |
-
-## What We Learned
 
 VibeTrack helped us plan, design, implement and learn in an iterative way over the last few weeks. The experience highlighted the importance of having clear goals and communicating often to ensure that the team is working on a common outcome.
 

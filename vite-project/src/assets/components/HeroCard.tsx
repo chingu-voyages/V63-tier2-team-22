@@ -23,7 +23,7 @@ function HeroCard({
 
         {/* Description */}
         <p className="mt-1 text-sm leading-5 tracking-wide text-purple-100 md:text-base">
-          Create events, promote, track attendance, and analyze performance.
+          Create concerts, promote, track attendance, and analyze performance.
         </p>
 
         {/* Buttons */}
@@ -42,7 +42,7 @@ function HeroCard({
           <button
             type="button"
             onClick={onViewCalendar}
-            className="flex items-center gap-2 rounded-lg border border-white bg-black/20 px-4 py-2 text-sm font-semibold transition hover:bg-white/20"
+            className="flex items-center gap-2 rounded-lg border border-white bg-black/20 px-4 py-2 text-sm font-semibold transition hover:bg-white/20 cursor-pointer"
           >
             <CalendarDays size={19} aria-hidden="true" />
             View Calendar
