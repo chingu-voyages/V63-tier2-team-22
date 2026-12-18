@@ -156,53 +156,108 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
         </div>
 
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <Users size={22} />
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <Users size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Turnout</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {stats.actualAttendance} / {stats.expectedAttendance}
+                  {stats.turnout != null ? ` (${stats.turnout}%)` : ""}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Turnout</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {stats.actualAttendance} / {stats.expectedAttendance}
-                {stats.turnout != null ? ` (${stats.turnout}%)` : ""}
-              </p>
+
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
+          </div>
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <DollarSign size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Gross Revenue</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {formatPrice(stats.grossRevenue)}
+                </p>
+              </div>
             </div>
+
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <DollarSign size={22} />
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <MapPin size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Crowd Origin</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {stats.localCount} Local · {stats.travelingCount} Travel
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Gross Revenue</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {formatPrice(stats.grossRevenue)}
-              </p>
-            </div>
+
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <MapPin size={22} />
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <BarChart3 size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Biggest Age Group</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {stats.topAgeGroup}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Crowd Origin</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {stats.localCount} Local · {stats.travelingCount} Travel
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <BarChart3 size={22} />
-            </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Biggest Age Group</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {stats.topAgeGroup}
-              </p>
-            </div>
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
           </div>
         </div>
 
