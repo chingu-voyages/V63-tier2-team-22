@@ -452,7 +452,7 @@ function EventHistory({
                                   type="button"
                                   onClick={() => onEdit(c)}
                                   aria-label={`Edit ${c.name}`}
-                                  className="rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF]"
+                                  className="rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF] cursor-pointer"
                                 >
                                   <Pencil size={16} />
                                 </button>

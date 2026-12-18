@@ -126,7 +126,7 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[#26153B]">
-              Event Analytics
+              Concert Analytics
             </h1>
             <p className="mt-1 text-sm text-[#81768F]">
               Check turnout, ticket revenue, and crowd breakdown by show.
@@ -140,11 +140,11 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
               setAnalysis("");
               setError("");
             }}
-            aria-label="Select event for analytics"
+            aria-label="Select concert for analytics"
             className="rounded-xl border border-[#CEC4DD] bg-white px-4 py-3 text-sm text-[#35254E] outline-none focus:border-[#7900F9]"
           >
             {userConcerts.length === 0 ? (
-              <option value="">No events yet</option>
+              <option value="">No concerts yet</option>
             ) : (
               userConcerts.map((c) => (
                 <option key={c.id} value={String(c.id)}>
@@ -156,53 +156,108 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
         </div>
 
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <Users size={22} />
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <Users size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Turnout</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {stats.actualAttendance} / {stats.expectedAttendance}
+                  {stats.turnout != null ? ` (${stats.turnout}%)` : ""}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Turnout</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {stats.actualAttendance} / {stats.expectedAttendance}
-                {stats.turnout != null ? ` (${stats.turnout}%)` : ""}
-              </p>
+
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
+          </div>
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <DollarSign size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Gross Revenue</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {formatPrice(stats.grossRevenue)}
+                </p>
+              </div>
             </div>
+
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <DollarSign size={22} />
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <MapPin size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Crowd Origin</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {stats.localCount} Local · {stats.travelingCount} Travel
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Gross Revenue</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {formatPrice(stats.grossRevenue)}
-              </p>
-            </div>
+
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <MapPin size={22} />
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
+                <BarChart3 size={22} />
+              </div>
+              <div>
+                <p className="text-xs text-[#9589A8]">Biggest Age Group</p>
+                <p className="mt-1 text-xl font-bold text-[#392A55]">
+                  {stats.topAgeGroup}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Crowd Origin</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {stats.localCount} Local · {stats.travelingCount} Travel
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm">
-            <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-              <BarChart3 size={22} />
-            </div>
-            <div>
-              <p className="text-xs text-[#9589A8]">Biggest Age Group</p>
-              <p className="mt-1 text-xl font-bold text-[#392A55]">
-                {stats.topAgeGroup}
-              </p>
-            </div>
+            <svg
+              viewBox="0 0 400 80"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
+            >
+              <path
+                fill="currentColor"
+                d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
+              />
+            </svg>
           </div>
         </div>
 
@@ -223,9 +278,9 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
               type="button"
               disabled={!selectedConcert || loading}
               onClick={handleRunAnalysis}
-              className="rounded-xl bg-[#7900F9] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#6500D1] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-[#7900F9] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#6500D1] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              {loading ? "Running..." : "AI Post-Event Report"}
+              {loading ? "Running..." : "Generate Post-Concert AI Report"}
             </button>
           </div>
 
@@ -243,7 +298,7 @@ function Analytics({ concerts, attendees }: AnalyticsProps) {
             <p className="mt-5 text-sm text-[#81768F]">
               {userConcerts.length === 0
                 ? "Create a concert first to see its analytics."
-                : "Pick a concert and click AI Post-Event Report to generate the breakdown."}
+                : "Pick a concert and click Generate Post-Concert AI Report to see the breakdown."}
             </p>
           )}
         </section>

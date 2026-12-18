@@ -34,7 +34,7 @@ const features: Feature[] = [
     icon: CalendarDays,
     title: "Concerts",
     description:
-      "Create your own events and browse live concerts, with genre, ticket price per person and audience demographics.",
+      "Create your own concerts and browse live concerts, with genre, ticket price per person and audience demographics.",
     gradient: "from-[#7900F9] to-[#B46CFF]",
   },
   {
@@ -257,7 +257,7 @@ function Home({ onGuestLogin, onLogin: _onLogin }: HomeProps) {
                 href="#features"
                 className="rounded-xl border border-white/50 px-6 py-3 font-semibold text-white backdrop-blur transition-colors hover:bg-white/10"
               >
-                See what it does
+                See What It Does
               </a>
             </div>
 

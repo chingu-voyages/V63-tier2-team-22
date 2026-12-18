@@ -116,7 +116,7 @@ function FavoriteButton({
       onClick={onToggle}
       aria-pressed={active}
       aria-label={`${active ? "Remove" : "Add"} ${name} ${active ? "from" : "to"} favorites`}
-      className={`rounded-full p-1.5 transition-colors ${className}`}
+      className={`rounded-full p-1.5 transition-colors ${className} cursor-pointer`}
     >
       <Heart size={20} className={active ? "fill-current" : ""} />
     </button>
@@ -321,7 +321,7 @@ function Concerts({
           <button
             type="button"
             onClick={onCreate}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7900F9] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#6500D1] sm:w-auto"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7900F9] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#6500D1] sm:w-auto"
           >
             <Plus size={18} />
             Create Concert
@@ -371,7 +371,7 @@ function Concerts({
                         type="button"
                         onClick={() => onEdit(featured)}
                         aria-label={`Edit ${featured.name}`}
-                        className="shrink-0 rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF]"
+                        className="shrink-0 rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF] cursor-pointer"
                       >
                         <Pencil size={17} />
                       </button>
@@ -432,7 +432,7 @@ function Concerts({
                           type="button"
                           onClick={() => onEdit(concert)}
                           aria-label={`Edit ${concert.name}`}
-                          className="shrink-0 rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF]"
+                          className="shrink-0 rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF] cursor-pointer"
                         >
                           <Pencil size={16} />
                         </button>
@@ -528,7 +528,7 @@ function Concerts({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-                  className="mt-4 w-full rounded-xl border border-[#D9C2FF] bg-white px-4 py-3 text-sm font-semibold text-[#7900F9] hover:bg-[#F5EDFF]"
+                  className="mt-4 w-full rounded-xl border border-[#D9C2FF] bg-white px-4 py-3 text-sm font-semibold text-[#7900F9] hover:bg-[#F5EDFF] cursor-pointer"
                 >
                   Show more ({hiddenCount} more)
                 </button>
