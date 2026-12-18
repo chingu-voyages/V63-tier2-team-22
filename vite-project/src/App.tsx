@@ -24,6 +24,8 @@ import HeroCard from "./assets/components/HeroCard";
 import Analytics from "./assets/pages/Analytics";
 import CheckInSummaryList from "./assets/pages/CheckInSummaryList";
 import { Mail, X } from "lucide-react";
+import { Menu } from "lucide-react";
+
 import {
   describeConcertResult,
   notifyAboutConcert,
@@ -46,7 +48,7 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
   dashboard: { title: "Dashboard", subtitle: "Manage your concerts" },
   concerts: { title: "Concerts", subtitle: "Browse and manage your shows" },
   calendar: { title: "Calendar", subtitle: "See your shows by date" },
-  attendees: { title: "Attendees", subtitle: "Manage your guest lists" },
+  attendees: { title: "Attendees", subtitle: "Manage your attendee lists" },
   "check-in-summary": {
     title: "Check-In Summary",
     subtitle: "Track who's arrived at each show",
@@ -57,7 +59,7 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
   },
   analytics: { title: "Analytics", subtitle: "See how your shows performed" },
   "event-history": {
-    title: "Event History",
+    title: "Concert History",
     subtitle: "Look back at past shows",
   },
 };
@@ -93,6 +95,8 @@ function App() {
   const [isLogin, setIsLogin] = useState(
     () => sessionStorage.getItem("vibetrack_is_login") === "true",
   );
+
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(
     () => sessionStorage.getItem("vibetrack_current_page") || "dashboard",
@@ -318,11 +322,16 @@ function App() {
   );
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex min-h-screen flex-col bg-gray-100 md:flex-row">
       {/* Sidebar */}
       {(isGuest || isLogin) && (
         <Sidebar
-          onGuestLogin={handleGuestLogin}
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+          onGuestLogin={() => {
+            handleGuestLogin();
+            setIsMobileMenuOpen(false);
+          }}
           isGuest={isGuest}
           onNavigate={(page) => {
             if (page === "home") {
@@ -330,13 +339,28 @@ function App() {
             } else {
               setCurrentPage(page);
             }
+            setIsMobileMenuOpen(false);
           }}
           currentPage={currentPage}
         />
       )}
-
       {/* Main Layout */}
       <div className="flex min-w-0 flex-1 flex-col">
+        {(isGuest || isLogin) && (
+          <div className="flex w-full items-center justify-between bg-[#120B1C] px-4 py-3 text-white md:hidden">
+            <span className="text-lg font-bold tracking-tight">VibeTrack</span>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              className="rounded-lg p-2 hover:bg-white/10"
+            >
+              <Menu size={24} />
+            </button>
+          </div>
+        )}
+
         {isGuest || isLogin ? (
           <Header {...getPageHeader(currentPage)} />
         ) : (

@@ -25,7 +25,11 @@ const inputClass =
 
 // AI-written promotional email + social caption for one attendee.
 // Render with key={attendee.id} so each attendee starts fresh.
-export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEmailModalProps) {
+export default function PromoEmailModal({
+  attendee,
+  concerts,
+  onClose,
+}: PromoEmailModalProps) {
   // Concert details are captured when the modal opens
   const [concertInput] = useState(() => promoConcertFor(attendee, concerts));
   const [status, setStatus] = useState<Status>("loading");
@@ -45,7 +49,11 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
     setStatus("ready");
   };
   const fail = (err: unknown) => {
-    setError(err instanceof Error ? err.message : "Couldn't generate the promotional copy.");
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Couldn't generate the promotional copy.",
+    );
     setStatus("error");
   };
 
@@ -123,14 +131,14 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded p-1 text-gray-500 hover:bg-gray-100"
+            className="rounded p-1 text-gray-500 hover:bg-gray-100 cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
         <p className="mb-5 text-sm text-gray-500">
-          For <span className="font-medium text-gray-800">{attendee.name}</span> ({attendee.email})
-          · {concertInput.name} ·{" "}
+          For <span className="font-medium text-gray-800">{attendee.name}</span>{" "}
+          ({attendee.email}) · {concertInput.name} ·{" "}
           {attendee.checkedIn ? "Checked in" : "Not checked in"}
         </p>
 
@@ -143,7 +151,10 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
 
         {status === "error" && (
           <div className="py-8 text-center">
-            <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            >
               {error}
             </p>
             <button
@@ -159,7 +170,9 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
         {status === "ready" && (
           <div className="space-y-4">
             <label className="block">
-              <span className="mb-1 block text-sm font-medium text-gray-700">Email subject</span>
+              <span className="mb-1 block text-sm font-medium text-gray-700">
+                Email subject
+              </span>
               <input
                 type="text"
                 value={subject}
@@ -169,7 +182,9 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-sm font-medium text-gray-700">Email body</span>
+              <span className="mb-1 block text-sm font-medium text-gray-700">
+                Email body
+              </span>
               <textarea
                 rows={11}
                 value={body}
@@ -191,7 +206,10 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
             </label>
 
             {error && (
-              <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              <p
+                role="alert"
+                className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+              >
                 {error}
               </p>
             )}
@@ -209,7 +227,7 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
               <button
                 type="button"
                 onClick={regenerate}
-                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
               >
                 <RefreshCw className="h-4 w-4" />
                 Regenerate
@@ -217,17 +235,25 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
               <button
                 type="button"
                 onClick={() => copy("caption")}
-                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
               >
-                {copied === "caption" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied === "caption" ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
                 {copied === "caption" ? "Copied" : "Copy caption"}
               </button>
               <button
                 type="button"
                 onClick={() => copy("email")}
-                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
               >
-                {copied === "email" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied === "email" ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
                 {copied === "email" ? "Copied" : "Copy email"}
               </button>
               <a
@@ -241,7 +267,7 @@ export default function PromoEmailModal({ attendee, concerts, onClose }: PromoEm
                 type="button"
                 onClick={send}
                 disabled={sending || !subject.trim() || !body.trim()}
-                className="flex items-center gap-2 rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex items-center gap-2 rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {sending ? (
                   <RefreshCw className="h-4 w-4 animate-spin" />
