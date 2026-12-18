@@ -249,7 +249,7 @@ export default function AttendeeForm({
             onClick={onClose}
             disabled={saving}
             aria-label="Close"
-            className="text-[#26153B] hover:text-[#7913F7]"
+            className="text-[#26153B] hover:text-[#7913F7] cursor-pointer"
           >
             <X size={24} />
           </button>
@@ -515,7 +515,7 @@ export default function AttendeeForm({
               disabled={saving}
               className="flex-1 rounded-xl border border-[#35254E]
                py-3 text-sm font-semibold text-[#35254E]
-               hover:bg-purple-50 disabled:opacity-50"
+               hover:bg-purple-50 disabled:opacity-50 cursor-pointer"
             >
               Cancel
             </button>
@@ -527,7 +527,8 @@ export default function AttendeeForm({
                text-sm font-semibold text-white
                hover:bg-[#6500D1]
                disabled:cursor-not-allowed
-               disabled:opacity-50"
+               disabled:opacity-50
+               cursor-pointer"
             >
               {saving
                 ? "Saving..."

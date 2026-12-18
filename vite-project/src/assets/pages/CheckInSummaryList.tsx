@@ -58,7 +58,7 @@ export default function CheckInSummaryList({
 
                   <button
                     type="button"
-                    className="rounded-lg bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-800"
+                    className="rounded-lg bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-800 cursor-pointer"
                     onClick={() => onViewCheckIn(concert)}
                   >
                     View Check-In Summary

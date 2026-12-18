@@ -48,7 +48,7 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
   dashboard: { title: "Dashboard", subtitle: "Manage your concerts" },
   concerts: { title: "Concerts", subtitle: "Browse and manage your shows" },
   calendar: { title: "Calendar", subtitle: "See your shows by date" },
-  attendees: { title: "Attendees", subtitle: "Manage your guest lists" },
+  attendees: { title: "Attendees", subtitle: "Manage your attendee lists" },
   "check-in-summary": {
     title: "Check-In Summary",
     subtitle: "Track who's arrived at each show",
@@ -59,7 +59,7 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
   },
   analytics: { title: "Analytics", subtitle: "See how your shows performed" },
   "event-history": {
-    title: "Event History",
+    title: "Concert History",
     subtitle: "Look back at past shows",
   },
 };
