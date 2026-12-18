@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import PromoEmailModal from "./PromoEmailModal";
+import WaveStatCard from "./WaveStatCard";
 import {
   describeAttendeeResult,
   notifyAttendee,
@@ -336,7 +337,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
           <div>
             <h1 className="text-2xl font-bold text-[#26153B]">Attendees</h1>
             <p className="mt-1 text-sm text-[#81768F]">
-              View and manage your event attendees.
+              View and manage your concert attendees.
             </p>
           </div>
 
@@ -352,50 +353,9 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
         </div>
 
         {/* Statistics */}
-        <div className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map(({ label, value, icon: Icon }) => (
-            <div
-              key={label}
-              className="flex min-h-[105px] items-center justify-between
-                         rounded-xl border border-[#EDE5F8] bg-white
-                         px-4 py-5 shadow-sm"
-            >
-              <div className="flex items-center gap-3">
-                <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-                  <Icon size={23} />
-                </div>
-
-                <div>
-                  <p className="text-xs text-[#9589A8]">{label}</p>
-                  <p className="mt-1 text-xl font-bold text-[#392A55]">
-                    {value}
-                  </p>
-                </div>
-              </div>
-
-              {/* Decorative chart */}
-              <svg
-                width="65"
-                height="35"
-                viewBox="0 0 65 35"
-                fill="none"
-                aria-hidden="true"
-                className="hidden shrink-0 sm:block"
-              >
-                <path
-                  d="M2 30 L12 25 L20 27 L29 15 L39 20 L48 9 L56 12 L63 3"
-                  stroke="#8B20FF"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M2 30 L12 25 L20 27 L29 15 L39 20 L48 9 L56 12 L63 3 V35 H2 Z"
-                  fill="#EDE1FF"
-                  opacity=".75"
-                />
-              </svg>
-            </div>
+        <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {stats.map(({ label, value, icon }) => (
+            <WaveStatCard key={label} icon={icon} label={label} value={value} />
           ))}
         </div>
 
@@ -468,7 +428,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
             className="rounded-xl border border-[#CEC4DD]
                        bg-white px-4 py-3 text-sm text-[#35254E]"
           >
-            <option value="all">Event: All Events</option>
+            <option value="all">Concert: All Concerts</option>
             {attendeeConcertNames.map((concert) => (
               <option key={concert} value={concert}>
                 {concert}
@@ -508,7 +468,70 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
 
         {/* Attendees table */}
         <div className="overflow-x-auto rounded-xl">
-          <table className="w-full min-w-[820px] border-separate border-spacing-y-2 text-left">
+          {/* Phones: one card per attendee (the table is too wide) */}
+          <ul className="flex flex-col gap-3 md:hidden">
+            {filteredAttendees.map((attendee) => (
+              <li
+                key={attendee.id}
+                className="rounded-xl border border-[#EEE5FA] bg-white p-4 text-sm text-[#43365A] shadow-sm"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EBD7FF] text-[#7913F7]">
+                    <UserRound size={21} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{attendee.name}</p>
+                    <p className="truncate text-xs text-[#81768F]">{attendee.email}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center">
+                    <button
+                      type="button"
+                      onClick={() => setPromoAttendee(attendee)}
+                      aria-label={`Promotional email for ${attendee.name}`}
+                      title="AI promotional email"
+                      className="rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF]"
+                    >
+                      <Sparkles size={17} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(attendee)}
+                      aria-label={`Edit ${attendee.name}`}
+                      className="rounded-lg p-2 text-[#7900F9] hover:bg-[#EEE2FF]"
+                    >
+                      <Pencil size={17} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2 text-xs">
+                  <CalendarDays size={15} className="shrink-0 text-[#7900F9]" />
+                  <span className="min-w-0 truncate font-medium">{attendee.concertName}</span>
+                  <span className="shrink-0 text-[#9A90A9]">{formatDate(attendee.concertDate)}</span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="rounded-lg bg-[#EEDCFF] px-2.5 py-1 text-xs font-semibold text-[#7020DA]">
+                    {attendee.registrationId}
+                  </span>
+                  {attendee.checkedIn ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E2F7EB] px-2.5 py-1 text-xs text-[#15934E]">
+                      <CheckCircle2 size={14} />
+                      Checked In
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFE3EC] px-2.5 py-1 text-xs text-[#E33266]">
+                      <XCircle size={14} />
+                      Not Checked In
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {/* Tablets and up: the table */}
+          <table className="hidden w-full min-w-[820px] border-separate border-spacing-y-2 text-left md:table">
             <thead>
               <tr className="text-xs font-semibold text-[#7650A9]">
                 <th className="px-4 py-3">
@@ -522,7 +545,7 @@ export default function Attendees({ concerts: availableConcerts = [] }: Attendee
                 <th className="px-3 py-3">Attendee</th>
                 <th className="px-3 py-3">Email</th>
                 <th className="px-3 py-3">Registration ID</th>
-                <th className="px-3 py-3">Event</th>
+                <th className="px-3 py-3">Concert</th>
                 <th className="px-3 py-3">Status</th>
                 <th className="px-3 py-3">Actions</th>
               </tr>

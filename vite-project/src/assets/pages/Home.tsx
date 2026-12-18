@@ -67,7 +67,7 @@ const features: Feature[] = [
   },
   {
     icon: History,
-    title: "Event History",
+    title: "Concert History",
     description:
       "Look back at past shows and log the real turnout once the lights go down.",
     gradient: "from-[#7C3AED] to-[#E879F9]",
@@ -157,7 +157,7 @@ function PreviewCard() {
       <div className="w-[320px] rounded-2xl border border-white/15 bg-white/10 p-5 text-left shadow-2xl backdrop-blur-md">
         <div className="flex items-center justify-between">
           <span className="rounded-full bg-[#7900F9] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-            Your event
+            Your concert
           </span>
           <Equalizer />
         </div>

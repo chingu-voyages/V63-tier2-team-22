@@ -29,6 +29,7 @@ import {
   todayISO,
 } from "../../types/concert";
 import type { RecentConcerts } from "../../hooks/useRecentConcerts";
+import WaveStatCard from "../components/WaveStatCard";
 
 type EventHistoryProps = {
   recent: RecentConcerts; // real-world concerts (setlist.fm or MusicBrainz)
@@ -182,9 +183,9 @@ function EventHistory({
       <div className="mx-auto max-w-[1450px]">
         {/* Page title */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[#26153B]">Event History</h1>
+          <h1 className="text-2xl font-bold text-[#26153B]">Concert History</h1>
           <p className="mt-1 text-sm text-[#81768F]">
-            Real concerts from the last 30 days, plus your own past events.
+            Real concerts from the last 30 days, plus your own past concerts.
           </p>
         </div>
 
@@ -199,7 +200,7 @@ function EventHistory({
             className="mb-6 rounded-lg bg-[#F5EDFF] p-3 text-sm text-[#5B3F86]"
           >
             Real-world concerts are temporarily unavailable. Showing your own
-            past events for now.
+            past concerts for now.
           </p>
         )}
         {status === "ready" && stale && fetchedAt && (
@@ -213,22 +214,14 @@ function EventHistory({
         )}
 
         {/* Stats */}
-        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map(({ label, value, icon: Icon }) => (
-            <div
+        <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {stats.map(({ label, value, icon }) => (
+            <WaveStatCard
               key={label}
-              className="flex min-h-[96px] items-center gap-3 rounded-xl border border-[#EDE5F8] bg-white px-4 py-5 shadow-sm"
-            >
-              <div className="rounded-full bg-[#F1E6FF] p-3 text-[#7900F9]">
-                <Icon size={23} />
-              </div>
-              <div>
-                <p className="text-xs text-[#9589A8]">{label}</p>
-                <p className="mt-1 text-xl font-bold text-[#392A55]">
-                  {value.toLocaleString()}
-                </p>
-              </div>
-            </div>
+              icon={icon}
+              label={label}
+              value={value.toLocaleString()}
+            />
           ))}
         </div>
 
@@ -286,7 +279,7 @@ function EventHistory({
 
         {/* Search + filters */}
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative basis-full sm:min-w-[220px] sm:flex-1 sm:basis-auto">
             <Search
               size={19}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7900F9]"
@@ -299,7 +292,7 @@ function EventHistory({
                 setVisibleCount(INITIAL_VISIBLE);
               }}
               placeholder="Search by artist, venue, or city..."
-              aria-label="Search past events"
+              aria-label="Search past concerts"
               className="w-full rounded-full border border-[#E5DDF2] bg-white py-3 pl-12 pr-4 text-sm text-[#35254E] outline-none focus:border-[#7900F9]"
             />
           </div>
@@ -310,7 +303,7 @@ function EventHistory({
               setVisibleCount(INITIAL_VISIBLE);
             }}
             aria-label="Time period"
-            className={selectClass}
+            className={`${selectClass} min-w-0 flex-1 sm:flex-none`}
           >
             <option value={7}>Past 7 days</option>
             <option value={14}>Past 2 weeks</option>
@@ -322,14 +315,14 @@ function EventHistory({
               setShow(e.target.value as Show);
               setVisibleCount(INITIAL_VISIBLE);
             }}
-            aria-label="Which events"
-            className={selectClass}
+            aria-label="Which concerts"
+            className={`${selectClass} min-w-0 flex-1 sm:flex-none`}
           >
             <option value="all">All concerts</option>
             <option value="upcoming-artists">
               Artists on your upcoming list
             </option>
-            <option value="mine">Your events</option>
+            <option value="mine">Your concerts</option>
           </select>
         </div>
 
@@ -339,7 +332,7 @@ function EventHistory({
             <div className="rounded-xl border border-[#EEE5FA] bg-white px-6 py-14 text-center">
               <History size={35} className="mx-auto mb-3 text-[#A777E8]" />
               <h3 className="font-semibold text-[#35254E]">
-                No past events found
+                No past concerts found
               </h3>
               <p className="mt-2 text-sm text-[#92869F]">
                 Try adjusting your search or filters.
@@ -393,7 +386,7 @@ function EventHistory({
                               </h3>
                               {mine && (
                                 <span className="rounded-full bg-[#7900F9] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
-                                  Your event
+                                  Your concert
                                 </span>
                               )}
                               {!mine && isUpcomingArtist(c) && (
