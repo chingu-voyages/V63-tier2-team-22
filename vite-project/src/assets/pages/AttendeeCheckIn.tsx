@@ -14,6 +14,7 @@ import { CalendarDays, CheckCircle2, Clock3, Music2, TicketCheck, XCircle } from
 
 import { db } from "../../firebase/config";
 import type { Attendee } from "../components/AttendeeForm";
+import Footer from "../components/Footer";
 import { formatDate, formatTime } from "../../types/concert";
 import logo from "../images/vibetrack-logo.png";
 import concertBanner from "../images/concert-banner.png";
@@ -221,6 +222,8 @@ export default function AttendeeCheckIn() {
           </div>
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

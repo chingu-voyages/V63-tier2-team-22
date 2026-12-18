@@ -58,9 +58,9 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle: string }> = {
     subtitle: "Track who's arrived at each show",
   },
   analytics: { title: "Analytics", subtitle: "See how your shows performed" },
-  "event-history": {
+  "concert-history": {
     title: "Concert History",
-    subtitle: "Look back at past shows",
+    subtitle: "Look back at past concerts",
   },
 };
 
@@ -98,9 +98,11 @@ function App() {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const [currentPage, setCurrentPage] = useState(
-    () => sessionStorage.getItem("vibetrack_current_page") || "dashboard",
-  );
+  const [currentPage, setCurrentPage] = useState(() => {
+    const saved = sessionStorage.getItem("vibetrack_current_page");
+    // "Event History" was renamed "Concert History"
+    return (saved === "event-history" ? "concert-history" : saved) || "dashboard";
+  });
 
   // Persist session information
   useEffect(() => {
@@ -407,7 +409,7 @@ function App() {
               apiError={live.error}
               storeError={stored.error}
             />
-          ) : currentPage === "event-history" ? (
+          ) : currentPage === "concert-history" ? (
             <EventHistory
               recent={recent}
               owned={myConcerts}
@@ -497,10 +499,7 @@ function App() {
           )}
         </main>
 
-        {/* Footer */}
-        <footer className="mt-auto flex w-full items-center justify-center py-6 text-center">
-          <Footer />
-        </footer>
+        <Footer />
       </div>
 
       {/* Create / Edit Concert Modal */}

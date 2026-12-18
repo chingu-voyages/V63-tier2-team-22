@@ -40,7 +40,7 @@ function ConcertRow({
           <h3 className="font-bold text-gray-900 truncate">{concert.name}</h3>
           {concert.source === "user" && (
             <span className="shrink-0 rounded-full bg-violet-700 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
-              Your event
+              Your concert
             </span>
           )}
         </div>

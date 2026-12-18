@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import ConcertImage from "../components/ConcertImage";
+import { CardWave } from "../components/WaveStatCard";
 import type { Concert } from "../../types/concert";
 import {
   formatDate,
@@ -63,10 +64,10 @@ function TicketsLink({
   );
 }
 
-function YourEventBadge() {
+function YourConcertBadge() {
   return (
     <span className="shrink-0 rounded-full bg-[#7900F9] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-      Your event
+      Your concert
     </span>
   );
 }
@@ -192,7 +193,7 @@ function Concerts({
       return matchesSearch && matchesTime && matchesLocation && matchesGenre;
     });
 
-    // Past: most recent first. Otherwise: your events on top, then by date.
+    // Past: most recent first. Otherwise: your concerts on top, then by date.
     return timeFilter === "past"
       ? matches.sort((a, b) =>
           `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`),
@@ -200,8 +201,8 @@ function Concerts({
       : sortUpcoming(matches);
   }, [concerts, search, timeFilter, locationFilter, genreFilter]);
 
-  // Your events live in the left column only; the right-hand list is just the
-  // promotional (SeatGeek) concerts. With no events of your own, the left
+  // Your concerts live in the left column only; the right-hand list is just the
+  // promotional (SeatGeek) concerts. With no concerts of your own, the left
   // column features the first promotional concert instead.
   const mine = filtered.filter((c) => c.source === "user");
   const promotional = filtered.filter((c) => c.source !== "user");
@@ -261,7 +262,7 @@ function Concerts({
 
         {/* Search + filters */}
         <div className="mb-8 flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative basis-full sm:min-w-[220px] sm:flex-1 sm:basis-auto">
             <Search
               size={19}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7900F9]"
@@ -282,18 +283,18 @@ function Concerts({
               withReset(setTimeFilter)(e.target.value as TimeFilter)
             }
             aria-label="Filter by date"
-            className={selectClass}
+            className={`${selectClass} basis-full sm:basis-auto`}
           >
-            <option value="upcoming">Upcoming Events</option>
-            <option value="past">Past Events</option>
-            <option value="all">All Events</option>
+            <option value="upcoming">Upcoming Concerts</option>
+            <option value="past">Past Concerts</option>
+            <option value="all">All Concerts</option>
           </select>
 
           <select
             value={locationFilter}
             onChange={(e) => withReset(setLocationFilter)(e.target.value)}
             aria-label="Filter by location"
-            className={selectClass}
+            className={`${selectClass} min-w-0 flex-1 sm:flex-none`}
           >
             <option value="all">All Locations</option>
             {locations.map((loc) => (
@@ -307,7 +308,7 @@ function Concerts({
             value={genreFilter}
             onChange={(e) => withReset(setGenreFilter)(e.target.value)}
             aria-label="Filter by genre"
-            className={selectClass}
+            className={`${selectClass} min-w-0 flex-1 sm:flex-none`}
           >
             <option value="all">All Genres</option>
             {genres.map((g) => (
@@ -320,10 +321,10 @@ function Concerts({
           <button
             type="button"
             onClick={onCreate}
-            className="flex items-center gap-2 rounded-xl bg-[#7900F9] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#6500D1] cursor-pointer"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7900F9] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#6500D1] sm:w-auto"
           >
             <Plus size={18} />
-            Create Event
+            Create Concert
           </button>
         </div>
 
@@ -333,7 +334,7 @@ function Concerts({
             <h3 className="font-semibold text-[#35254E]">No concerts found</h3>
             <p className="mt-2 text-sm text-[#92869F]">
               {concerts.length === 0
-                ? "Create your first event to get started."
+                ? "Create your first concert to get started."
                 : "Try adjusting your search or filters."}
             </p>
           </div>
@@ -342,7 +343,7 @@ function Concerts({
             {/* Left column: featured */}
             <div className="flex flex-col gap-6">
               {/* Featured concert */}
-              <article className="overflow-hidden rounded-2xl border border-[#EEE5FA] bg-white p-2 shadow-sm">
+              <article className="relative overflow-hidden rounded-2xl border border-[#EEE5FA] bg-white p-2 shadow-sm">
                 <div className="relative">
                   <ConcertImage
                     concert={featured}
@@ -350,7 +351,7 @@ function Concerts({
                   />
                   <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-[#7900F9]">
                     <Star size={14} />
-                    {featured.source === "user" ? "Your event" : "Featured"}
+                    {featured.source === "user" ? "Your concert" : "Featured"}
                   </span>
                   <FavoriteButton
                     active={favorites.has(featured.id)}
@@ -360,7 +361,7 @@ function Concerts({
                   />
                 </div>
 
-                <div className="p-4">
+                <div className={`relative z-10 p-4 ${featured.source === "user" ? "pb-10" : ""}`}>
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="text-xl font-bold text-[#392A55]">
                       {featured.name}
@@ -402,15 +403,16 @@ function Concerts({
                     </p>
                   )}
                 </div>
+                {featured.source === "user" && <CardWave />}
               </article>
-              {/* The rest of your events */}
+              {/* The rest of your concerts */}
               {myOtherEvents.length > 0 && (
-                <section className="rounded-2xl border border-[#EEE5FA] bg-white p-5 shadow-sm">
-                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-[#392A55]">
+                <section className="relative overflow-hidden rounded-2xl border border-[#EEE5FA] bg-white p-5 pb-12 shadow-sm">
+                  <h2 className="relative z-10 mb-4 flex items-center gap-2 text-lg font-semibold text-[#392A55]">
                     <Star size={20} className="text-[#7900F9]" />
-                    Your Other Events
+                    Your Other Concerts
                   </h2>
-                  <ul className="flex flex-col gap-3">
+                  <ul className="relative z-10 flex flex-col gap-3">
                     {myOtherEvents.map((concert) => (
                       <li key={concert.id} className="flex items-center gap-4">
                         <ConcertImage
@@ -437,6 +439,7 @@ function Concerts({
                       </li>
                     ))}
                   </ul>
+                  <CardWave />
                 </section>
               )}
             </div>
@@ -452,7 +455,7 @@ function Concerts({
                   {listTitle}
                 </h2>
                 <span className="text-sm text-[#9A90A9]">
-                  {rest.length} {rest.length === 1 ? "event" : "events"}
+                  {rest.length} {rest.length === 1 ? "concert" : "concerts"}
                 </span>
               </div>
 
@@ -469,7 +472,7 @@ function Concerts({
                     >
                       <ConcertImage
                         concert={concert}
-                        className="h-20 w-32 shrink-0 rounded-lg"
+                        className="h-20 w-24 shrink-0 rounded-lg sm:w-32"
                       />
 
                       <div className="min-w-0 flex-1">
@@ -477,14 +480,14 @@ function Concerts({
                           <h3 className="truncate font-semibold text-[#392A55]">
                             {concert.name}
                           </h3>
-                          {concert.source === "user" && <YourEventBadge />}
+                          {concert.source === "user" && <YourConcertBadge />}
                         </div>
                         <div className="mt-1">
                           <DateLine concert={concert} small />
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 flex-col items-end gap-2">
+                      <div className="flex w-full shrink-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-col sm:items-end">
                         <div className="flex items-center gap-2">
                           {concert.genre && (
                             <span className="rounded-full bg-[#EEDCFF] px-3 py-1 text-xs text-[#7020DA]">

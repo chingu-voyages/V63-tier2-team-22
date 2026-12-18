@@ -1,4 +1,5 @@
 import type { Concert } from "../../types/concert";
+import WaveStatCard, { CardWave } from "../components/WaveStatCard";
 
 import {
   CalendarDays,
@@ -100,42 +101,15 @@ function GuestDashboard({
         </button>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-
-          return (
-            <div
-              key={stat.label}
-              className="relative overflow-hidden rounded-xl border border-purple-100 bg-white px-5 py-5"
-            >
-              <div className="relative z-10 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-100/80 text-purple-600">
-                  <Icon size={24} />
-                </div>
-
-                <div>
-                  <p className="text-3xl font-bold leading-tight text-gray-900">
-                    {stat.value}
-                  </p>
-                  <p className="mt-0.5 text-xs text-gray-500">{stat.label}</p>
-                </div>
-              </div>
-
-              <svg
-                viewBox="0 0 400 80"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
-              >
-                <path
-                  fill="currentColor"
-                  d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
-                />
-              </svg>
-            </div>
-          );
-        })}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <WaveStatCard
+            key={stat.label}
+            icon={stat.icon}
+            label={stat.label}
+            value={stat.value}
+          />
+        ))}
       </section>
 
       <section className="rounded-xl border border-purple-100 bg-white p-6">
@@ -227,17 +201,7 @@ function GuestDashboard({
                   {action.label}
                 </span>
 
-                <svg
-                  viewBox="0 0 400 80"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-purple-100"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M0,45 C110,75 260,10 400,40 L400,80 L0,80 Z"
-                  />
-                </svg>
+                <CardWave />
               </button>
             );
           })}

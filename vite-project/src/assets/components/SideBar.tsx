@@ -29,7 +29,7 @@ const mainMenu = [
   { label: "Attendees", icon: UsersRound },
   { label: "Check-In Summary", icon: ClipboardMinus },
   { label: "Analytics", icon: ChartNoAxesColumnIncreasing },
-  { label: "Concert History", icon: History, page: "event-history" },
+  { label: "Concert History", icon: History, page: "concert-history" },
 ];
 
 function Sidebar({

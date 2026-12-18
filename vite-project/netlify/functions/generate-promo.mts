@@ -46,8 +46,13 @@ const json = (data: unknown, status = 200) =>
 // Served at /api/generate-promo (instead of /.netlify/functions/generate-promo)
 export const config = { path: "/api/generate-promo", method: "POST" };
 
+// The key as pasted into Netlify's dashboard can carry stray whitespace or the
+// quotes from a .env file ("sk-ant-..."); .env files strip those, Netlify doesn't
+const apiKey = () =>
+  process.env.ANTHROPIC_API_KEY?.trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+
 export default async function generatePromo(request: Request): Promise<Response> {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!apiKey()) {
     return json({ error: "The AI service isn't configured (missing ANTHROPIC_API_KEY)." }, 500);
   }
 
@@ -74,7 +79,7 @@ export default async function generatePromo(request: Request): Promise<Response>
     .filter(Boolean)
     .join("\n");
 
-  const client = new Anthropic();
+  const client = new Anthropic({ apiKey: apiKey() });
 
   try {
     const response = await client.beta.messages.parse({
