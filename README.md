@@ -1,6 +1,6 @@
-# VibeTrack - Event Planning & Analytics
+# VibeTrack - Concert Planning & Analytics
 
-**VibeTrack** is an event-planning website that helps organizers run events more smoothly and see how they perform. Its product direction combines event setup, attendee management, check-in, and post-event insights and event email marketing to past attendees in one place.
+**VibeTrack** is an concert-planning website that helps organizers run concerts more smoothly and see how they perform. Its product direction combines concert setup, attendee management, check-in, and post-concert insights and concert email marketing to past attendees in one place.
 
 Built by **Chingu Voyage 63 - Tier 2 - Team 22**.
 
@@ -20,7 +20,7 @@ Built by **Chingu Voyage 63 - Tier 2 - Team 22**.
 
 ## Project Overview
 
-Event organizers need to coordinate various aspects of the event to ensure its success. They also need to gauge event success by reviewing data such as the number of people who attended the event, their demographics, and how the event performed against expectations among others. **VibeTrack** makes these details easier to track, review, and act on. Also, the app automatically sends emails to local past attendees that attended any event at a geographic location if there are new events booked at the location.
+Concert organizers need to coordinate various aspects of the concert to ensure its success. They also need to gauge concert success by reviewing data such as the number of people who attended the concert, their demographics, and how the concert performed against expectations among others. **VibeTrack** makes these details easier to track, review, and act on. Also, the app automatically sends emails to local past attendees that attended any concert at a geographic location if there are new concerts booked at the location.
 
 ## Core Functions
 
@@ -61,7 +61,7 @@ Review list of upcoming concerts in a Calendar format for better scheduling and 
 </p>
 
 ### Attendees Page
-View, Edit and Add attendee information as well as up the "checked-in" status for attendees. The screen also gives a current snapshot of the number attendees and checked-in attendees. The page also allows for sending out AI-generated promotional email to attendees about the event that they have registered for using the AI Sparkle icon marked on the screen. 
+View, Edit and Add attendee information as well as up the "checked-in" status for attendees. The screen also gives a current snapshot of the number attendees and checked-in attendees. The page also allows for sending out AI-generated promotional email to attendees about the concert that they have registered for using the AI Sparkle icon marked on the screen. 
 
 <p align="center">
   <img src="docs/images/AttendeesScreen.png" alt="VibeTrack Login Page" width="620" />
@@ -92,15 +92,15 @@ This screen shows the list of concerts for the user and allows user to drill int
 
 ### Analytics Page
 
-Shows event statistics and also generates post-event analytics when the "AI Post-Event Report" button is clicked
+Shows concert statistics and also generates post-concert analytics when the "AI Post-Concert Report" button is clicked
 
 <p align="center">
   <img src="docs/images/AnalyticsScreen.png" alt="VibeTrack Login Page" width="620" />
 </p>
 
-### Event History Page
+### Concert History Page
 
-Shows history information for events in the past 30 days
+Shows history information for concerts in the past 30 days
 
 <p align="center">
   <img src="docs/images/EventHistoryScreen.png" alt="VibeTrack Login Page" width="620" />
@@ -109,10 +109,10 @@ Shows history information for events in the past 30 days
 
 ### Product Goals
 
-1. **Simplify event organizing:** Allow management and review of event and attendee information.
+1. **Simplify concert organizing:** Allow management and review of concert and attendee information.
 2. **Make check-in easier:** Track attendee check-ins and demographic information.
-3. **Turn event data into insights:** Summarize attendance, demographic, and revenue information in a way that is easy to understand.
-4. **Promote events for loyalty:** Send notifications for future events to attendees based locally in a given geographic location.
+3. **Turn concert data into insights:** Summarize attendance, demographic, and revenue information in a way that is easy to understand.
+4. **Promote concerts for loyalty:** Send notifications about future concerts to attendees based locally in a given geographic location.
 
 ## Tech Stack
 
@@ -182,7 +182,7 @@ flowchart LR
     Browser[Organizer] --> Client[React and Vite client]
     Client --> API1[Firebase]
     Client --> API2[Netlify Functions]
-    Client --> API3[Event performance analytics, promotional content]
+    Client --> API3[Concert performance analytics, promotional content]
     
 ```
 ## Repository Structure
