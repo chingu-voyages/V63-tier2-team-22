@@ -14,7 +14,6 @@ Built by **Chingu Voyage 63 - Tier 2 - Team 22**.
 | :--- | :---           | :--- |
 | **Cameron Frazier**   | Developer               | [GitHub](https://github.com/CameronIFrazier) / [LinkedIn](https://www.linkedin.com/in/cameron-frazier-452b06383/)      |
 | **Damaris Saavedra**  | Developer/Product Owner | [GitHub](https://github.com/damarisaavedra25) / [LinkedIn](https://www.linkedin.com/in/damaris-saavedra/)              |
-| **Luna Dong**         | UX Designer             | [GitHub](https://github.com/Luna4423-arch) / [LinkedIn](https://www.linkedin.com/in/ling-dong-801b131aa/)                   |
 | **Chloe Jo**          | Developer               | [GitHub](https://github.com/chloejo-dev) / [LinkedIn](https://www.linkedin.com/in/chloe-hyeyoon-jo/)                   |
 | **Maneesh Vasani**    | Scrum Master            | [GitHub](https://github.com/mvasani) / [LinkedIn](https://www.linkedin.com/in/maneeshvasani/)   |
 
